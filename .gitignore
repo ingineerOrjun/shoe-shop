@@ -7,3 +7,5 @@ dist
 .netlify
 test-results
 playwright-report
+server/generated/template.js
+.data-test

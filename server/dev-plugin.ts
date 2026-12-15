@@ -1,49 +1,73 @@
-// Runs the /api routes inside the Vite dev and preview servers, so `npm run dev` needs no Netlify CLI.
-import type { Plugin, ViteDevServer, PreviewServer } from "vite";
+// Makes `npm run dev` behave like Netlify without the Netlify CLI:
+// - /api, /sitemap.xml and /robots.txt run server/api.ts
+// - page requests get the same server-filled HTML as production (server/pages.ts)
+// On `vite build` it saves the built page as server/generated/template.js for the Netlify page function.
+import type { Plugin, ViteDevServer } from "vite";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
-type Loader = () => Promise<{ handle: (req: Request, ip?: string) => Promise<Response> }>;
+const API_PATHS = /^\/(api\/|sitemap\.xml|robots\.txt)/;
 
-function middleware(load: Loader) {
-  return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const url = req.url ?? "/";
-    if (!url.startsWith("/api/") && !url.startsWith("/sitemap.xml")) return next();
-    try {
-      const chunks: Buffer[] = [];
-      for await (const c of req) chunks.push(c as Buffer);
-      const headers = new Headers();
-      for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v); else if (v) headers.set(k, v.join(", "));
-      const request = new Request(`http://${req.headers.host}${url}`, {
-        method: req.method, headers,
-        body: ["GET", "HEAD"].includes(req.method ?? "GET") ? undefined : Buffer.concat(chunks),
-      });
-      const { handle } = await load();
-      const response = await handle(request, req.socket.remoteAddress ?? "local");
-      res.statusCode = response.status;
-      response.headers.forEach((v, k) => res.setHeader(k, v));
-      const setCookie = response.headers.getSetCookie?.();
-      if (setCookie?.length) res.setHeader("set-cookie", setCookie);
-      res.end(Buffer.from(await response.arrayBuffer()));
-    } catch (e) {
-      console.error(e);
-      res.statusCode = 500;
-      res.end("Server error");
-    }
-  };
+async function toRequest(req: IncomingMessage): Promise<Request> {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v); else if (v) headers.set(k, v.join(", "));
+  return new Request(`http://${req.headers.host}${req.url}`, {
+    method: req.method, headers,
+    body: ["GET", "HEAD"].includes(req.method ?? "GET") ? undefined : Buffer.concat(chunks),
+  });
+}
+async function send(res: ServerResponse, response: Response) {
+  res.statusCode = response.status;
+  response.headers.forEach((v, k) => { if (k !== "set-cookie") res.setHeader(k, v); });
+  const cookies = response.headers.getSetCookie?.() ?? [];
+  if (cookies.length) res.setHeader("set-cookie", cookies);
+  res.end(Buffer.from(await response.arrayBuffer()));
 }
 
 export function apiPlugin(): Plugin {
+  let root = process.cwd();
   return {
-    name: "reelo-api",
+    name: "reelo-server",
+    configResolved(config) { root = config.root; },
     configureServer(server: ViteDevServer) {
-      server.middlewares.use(middleware(() => server.ssrLoadModule("/server/api.ts") as any));
+      server.middlewares.use(async (req, res, next) => {
+        const url = req.url ?? "/";
+        try {
+          if (API_PATHS.test(url)) {
+            const { handle } = await server.ssrLoadModule("/server/api.ts");
+            return send(res, await handle(await toRequest(req), req.socket.remoteAddress ?? "local"));
+          }
+          // Page requests: no file extension, not a Vite internal, browser wants HTML
+          const pathname = url.split("?")[0];
+          if (req.method === "GET" && !pathname.startsWith("/@") && !pathname.startsWith("/node_modules") && !/\.[a-z0-9]+$/i.test(pathname) && (req.headers.accept ?? "").includes("text/html")) {
+            const raw = await fs.readFile(path.join(root, "index.html"), "utf8");
+            const template = await server.transformIndexHtml(url, raw);
+            const { renderPage } = await server.ssrLoadModule("/server/pages.ts");
+            const page = await renderPage(template, `http://${req.headers.host}${url}`);
+            res.statusCode = page.status;
+            res.setHeader("content-type", "text/html; charset=utf-8");
+            return res.end(page.html);
+          }
+        } catch (e) {
+          server.ssrFixStacktrace(e as Error);
+          console.error(e);
+          res.statusCode = 500;
+          return res.end("Server error: " + (e as Error).message);
+        }
+        next();
+      });
     },
-    configurePreviewServer(server: PreviewServer) {
-      let mod: ReturnType<Loader> | null = null;
-      server.middlewares.use(middleware(() => (mod ??= import("vite").then(async ({ createServer }) => {
-        const vite = await createServer({ root: server.config.root, server: { middlewareMode: true, hmr: false }, appType: "custom", configFile: false });
-        return vite.ssrLoadModule("/server/api.ts") as any;
-      }))));
+    async writeBundle(options, bundle) {
+      const html = bundle["index.html"];
+      if (!html || html.type !== "asset") return;
+      const out = path.join(root, "server/generated/template.js");
+      await fs.mkdir(path.dirname(out), { recursive: true });
+      await fs.writeFile(out, `// Generated by vite build. Do not edit.\nexport const TEMPLATE = ${JSON.stringify(String(html.source))};\n`);
+      // Pages are served by the Netlify page function, so the plain file must not shadow "/"
+      await fs.rm(path.join(options.dir ?? path.join(root, "dist"), "index.html"), { force: true });
     },
   };
 }

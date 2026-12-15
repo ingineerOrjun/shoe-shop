@@ -5,6 +5,7 @@ import { Story, Trust, Social } from "./brand.jsx";
 import { useState, useEffect, useRef } from "react";
 import { Routes, Route, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toPath, routeKey, legacyPath, useLinkInterceptor } from "./nav.js";
+import { pageMeta } from "./seo.js";
 
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const NAV=[["Men","shop-men"],["Women","shop-women"],["Sports","shop-sports"],["Casual","shop-casual"],["Kids","shop-kids"],["New Arrivals","shop-new"],["Sale","shop-sale"],["Find your pair","finder"],["About","story"]];
@@ -98,6 +99,7 @@ function App(){
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),3500);return()=>clearTimeout(t)},[toast]);
   useEffect(()=>{const to=legacyPath(loc);if(to)navigate(to,{replace:true})},[loc.key]);
   useEffect(()=>{setPanel(null);setQuick(null)},[loc.key]);
+  useEffect(()=>{const m=pageMeta(loc.pathname,PRODUCTS,PHOTOS);document.title=m.title;document.querySelector('meta[name="description"]')?.setAttribute("content",m.description)},[loc.pathname]);
   useEffect(()=>{const el=HOME.includes(r)&&r!=="home"&&document.getElementById(r);if(el)el.scrollIntoView();else if(!first.current)scrollTo({top:0,behavior:"instant"});first.current=false},[loc.key]);
   const add=(id,col,size)=>{setBag(b=>{const i=b.findIndex(l=>l.id===id&&l.col===col&&l.size===size);return i<0?[...b,{id,col,size,q:1}]:b.map((l,j)=>j===i?{...l,q:Math.min(l.q+1,9)}:l)});setQuick(null);setPanel("bag");setToast(byId(id).name+", EU "+size+" added to your bag")};
   const setQty=(i,q)=>setBag(b=>q<1?b.filter((_,j)=>j!==i):b.map((l,j)=>j===i?{...l,q:Math.min(q,9)}:l));
