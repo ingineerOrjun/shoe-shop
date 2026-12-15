@@ -12,9 +12,10 @@ interface Db { products: Product[]; photos: Photo[]; orders: Order[]; nextOrder:
 const EXT = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
 export const LOCAL_FILES_ROUTE = "/api/files/";
 
-const PROJECT_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+// Resolved when used, so loading this file on Netlify (where it is never used) cannot fail
+const projectRoot = () => fileURLToPath(new URL("../../", import.meta.url));
 
-export function localStore(dir = path.resolve(PROJECT_ROOT, process.env.LOCAL_DATA_DIR || ".data")): Store & { readFile(name: string): Promise<{ bytes: Uint8Array; type: string } | null> } {
+export function localStore(dir = path.resolve(projectRoot(), process.env.LOCAL_DATA_DIR || ".data")): Store & { readFile(name: string): Promise<{ bytes: Uint8Array; type: string } | null> } {
   const file = path.resolve(dir, "db.json");
   const uploads = path.resolve(dir, "uploads");
   let queue: Promise<unknown> = Promise.resolve();
