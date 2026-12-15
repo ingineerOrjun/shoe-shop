@@ -49,7 +49,7 @@ export function Shop({preset,ctx}){
     <div className="shophead"><h1>{title}</h1><span role="status">{list.length} {list.length===1?"pair":"pairs"}</span></div>
     <div className="toolbar"><button className="fbtn" onClick={()=>setDrawer(true)}><Icon n="filter"/>Filters{active>0&&<b>{active}</b>}</button>
       {active>0&&<button className="rm" onClick={()=>set({...EMPTY})}>Clear all</button>}
-      <label className="sort">Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="newest">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label></div>
+      <label className="sort"><span>Sort</span> <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="newest">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label></div>
     <div className="shopgrid"><aside aria-label="Filters"><Filters f={f} set={set}/></aside>
       <div>{list.length?<div className="grid three">{list.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>:<div className="emptybox"><h3>{preset==="saved"?"No saved pairs yet":"No pairs match these filters"}</h3><p>{preset==="saved"?"Tap the heart on any shoe to keep it here.":"Try removing a filter."}</p><button className="btn dark" onClick={()=>set({...EMPTY})}>Show all footwear</button></div>}
       {PRODUCTS.some(p=>p.sample)&&<p className="demo">Demonstration collection. Products, prices and availability are samples.</p>}</div></div>

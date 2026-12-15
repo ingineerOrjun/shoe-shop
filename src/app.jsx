@@ -67,7 +67,7 @@ function Home({ctx}){
       <div className="visitgrid"><div><h2>Come find your perfect fit.</h2>
         <dl><dt>Store</dt><dd>Reelo Juta Ghar</dd><dt>Location</dt><dd>Sahyoginagar Marga, Koteshwor, Kathmandu, Nepal<br/><small>Plus code M8HQ+28G</small></dd><dt>Phone and WhatsApp</dt><dd className="ph">[To be added]</dd><dt>Opening hours</dt><dd className="ph">[To be added]</dd><dt>Email</dt><dd className="ph">[To be added]</dd></dl>
         <a className="btn orange" href={MAPS} target="_blank" rel="noopener">Get directions <Icon n="arrow"/></a></div>
-      <a className="map" href={MAPS} target="_blank" rel="noopener" aria-label="Open the store in Google Maps">
+      <a className="map" href={MAPS} target="_blank" rel="noopener">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 90L410 40M-10 210L410 250M90 -10L130 310M290 -10L250 310" stroke="#3a4257" strokeWidth="14"/><path d="M-10 150L410 140M190 -10L200 310" stroke="#2b3347" strokeWidth="7"/><circle cx="196" cy="140" r="34" fill="#e84b2c" opacity=".25"/><path d="M196 144s-18-17-18-31a18 18 0 0 1 36 0c0 14-18 31-18 31z" fill="#e84b2c"/><circle cx="196" cy="113" r="6" fill="#fff"/></svg>
         <span>Illustrative map. Opens Google Maps.</span></a>
       <Media slot="store" className="storefront" label="Reelo Juta Ghar storefront"><div className="frontph"><svg viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 34h100M18 34v48h84V34M14 34l8-22h76l8 22M30 82V50h24v32M66 50h26v18H66z"/></svg><span>[Store photograph to be added]</span></div></Media></div>
@@ -113,7 +113,7 @@ function App(){
     <div className="announce">Find your next favorite pair. Visit Reelo Juta Ghar, Koteshwor.</div>
     <header className="top"><div className="wrap bar">
       <button className="icon burger" onClick={()=>setPanel("menu")} aria-label="Open menu"><Icon n="menu"/></button>
-      <a href="/" aria-label="Reelo home"><Logo/></a>
+      <a href="/" aria-label="Reelo Juta Ghar home"><Logo/></a>
       <nav aria-label="Main">{NAV.map(([t,id])=><a key={id} href={toPath(id)} aria-current={r===id?"page":undefined}>{t}</a>)}</nav>
       <div className="acts"><button className="icon" onClick={()=>setPanel("search")} aria-label="Search"><Icon n="search"/></button>
         <a className="icon saved" href="/shop/saved" aria-label={`Saved, ${wish.length} items`}><Icon n="heart"/>{wish.length>0&&<b>{wish.length}</b>}</a>

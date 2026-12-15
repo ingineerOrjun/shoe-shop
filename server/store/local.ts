@@ -18,21 +18,22 @@ export function localStore(dir = path.resolve(PROJECT_ROOT, process.env.LOCAL_DA
   const file = path.resolve(dir, "db.json");
   const uploads = path.resolve(dir, "uploads");
   let queue: Promise<unknown> = Promise.resolve();
+  let created: Promise<void> | null = null;
+  let tmpCount = 0;
 
+  // First run: start with the sample products so the site has something to show. Runs once.
+  async function ensureFile() {
+    if (await fs.access(file).then(() => true, () => false)) return;
+    await (created ??= save({ products: SAMPLE_PRODUCTS.map(p => ({ ...p, createdAt: p.createdAt ?? new Date().toISOString() })), photos: [], orders: [], nextOrder: 1 })
+      .finally(() => { created = null; }));
+  }
   async function load(): Promise<Db> {
-    try {
-      return JSON.parse(await fs.readFile(file, "utf8"));
-    } catch (e: any) {
-      if (e.code !== "ENOENT") throw e;
-      // First run: start with the sample products so the site has something to show
-      const db: Db = { products: SAMPLE_PRODUCTS.map(p => ({ ...p, createdAt: p.createdAt ?? new Date().toISOString() })), photos: [], orders: [], nextOrder: 1 };
-      await save(db);
-      return db;
-    }
+    await ensureFile();
+    return JSON.parse(await fs.readFile(file, "utf8"));
   }
   async function save(db: Db) {
     await fs.mkdir(path.dirname(file), { recursive: true });
-    const tmp = file + "." + process.pid + ".tmp";
+    const tmp = `${file}.${process.pid}.${++tmpCount}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 1));
     await fs.rename(tmp, file);
   }
