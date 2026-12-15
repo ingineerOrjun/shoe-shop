@@ -9,7 +9,7 @@ export function Card({p,ctx}){
   const saved=ctx.wish.includes(p.id);const [open,setOpen]=useState(false);
   return <article className="card">
     <div className="shot">
-      <a href={"#p-"+p.id} aria-label={p.name}>
+      <a href={"/product/"+p.id} aria-label={p.name}>
         <Media slot={"p-"+p.id} label={p.name}><Art type={p.type} col={p.cols[0]} label={p.name}/></Media>
         <Media slot={"p-"+p.id+"-2"} label={p.name+" pair"} className="alt"><Art kind="pair" type={p.type} col={p.cols[0]} label={p.name}/></Media>
       </a>
@@ -17,7 +17,7 @@ export function Card({p,ctx}){
       <button className={"heart"+(saved?" on":"")} aria-pressed={saved} aria-label={"Save "+p.name} onClick={()=>ctx.toggle(p.id)}><Icon n="heart" fill={saved}/></button>
       <button className="quick" onClick={()=>ctx.quick(p.id)}>Quick view</button>
     </div>
-    <div className="info"><h3><a href={"#p-"+p.id}>{p.name}</a></h3><span className="kind">{p.style}, {p.cols.length} colours</span><Price p={p}/><span className="kind">EU {p.sizes[0]} to {p.sizes.at(-1)}</span></div>
+    <div className="info"><h3><a href={"/product/"+p.id}>{p.name}</a></h3><span className="kind">{p.style}, {p.cols.length} colours</span><Price p={p}/><span className="kind">EU {p.sizes[0]} to {p.sizes.at(-1)}</span></div>
     {open?<div className="pick" role="group" aria-label={"Choose a size for "+p.name}>{p.sizes.map(s=><button key={s} onClick={()=>{ctx.add(p.id,p.cols[0],s);setOpen(false)}}>{s}</button>)}</div>:null}
     <button className="btn add" disabled={!p.available} aria-expanded={open} onClick={()=>setOpen(!open)}>{!p.available?"Unavailable":open?"Choose a size":"Add to bag"}</button>
   </article>;
@@ -45,7 +45,7 @@ export function Shop({preset,ctx}){
   const list=applyFilters(f,ctx.wish,sort);
   const active=[...f.style,...f.gender,...f.size.map(s=>"EU "+s),...f.price.map(k=>PRICES.find(x=>x[0]===k)[1]),...f.color].length+[f.avail,f.sale].filter(Boolean).length;
   return <section className="wrap shop">
-    <p className="crumbs"><a href="#home">Home</a> / {title}</p>
+    <p className="crumbs"><a href="/">Home</a> / {title}</p>
     <div className="shophead"><h1>{title}</h1><span role="status">{list.length} {list.length===1?"pair":"pairs"}</span></div>
     <div className="toolbar"><button className="fbtn" onClick={()=>setDrawer(true)}><Icon n="filter"/>Filters{active>0&&<b>{active}</b>}</button>
       {active>0&&<button className="rm" onClick={()=>set({...EMPTY})}>Clear all</button>}
@@ -78,7 +78,7 @@ export function Buy({p,ctx,full}){
       {full&&<div className="acc"><details open><summary>Product information</summary><p>Best for: {p.uses.join(", ").toLowerCase()}. Style: {p.style.toLowerCase()}. Colours: {p.cols.join(", ")}.</p><p>Materials and care: [To be added]</p></details>
         <details><summary>Delivery</summary><p>Pick up at the Koteshwor shop, or ask for delivery in Kathmandu Valley.<br/>Delivery time and charge: [To be added]</p></details>
         <details><summary>Exchange</summary><p>Exchange policy: [To be added]</p></details></div>}
-      {!full&&<a className="more" href={"#p-"+p.id} onClick={ctx.closeQuick}>View full details</a>}
+      {!full&&<a className="more" href={"/product/"+p.id} onClick={ctx.closeQuick}>View full details</a>}
     </div>
     {full&&p.available&&<div className="sticky"><span><b>{p.name}</b><span>{rs(p.price)}{size?", EU "+size:""}</span></span><button className="btn orange" onClick={add}>{size?"Add to bag":"Select size"}</button></div>}
     <Dialog open={guide} onClose={()=>setGuide(false)} className="modal" label="Size guide"><div className="pad"><h2>Size guide</h2><p>Stand on paper, mark your heel and longest toe, and measure the distance. Measure both feet and use the longer one.</p>
@@ -87,7 +87,7 @@ export function Buy({p,ctx,full}){
 }
 export function Product({p,ctx}){
   const related=PRODUCTS.filter(x=>x.id!==p.id&&x.gender.some(g=>p.gender.includes(g))).sort((a,b)=>(b.style===p.style)-(a.style===p.style)).slice(0,4);
-  return <><section className="wrap pdp"><p className="crumbs"><a href="#home">Home</a> / <a href="#shop">Footwear</a> / {p.name}</p><Buy key={p.id} p={p} ctx={ctx} full/></section>
+  return <><section className="wrap pdp"><p className="crumbs"><a href="/">Home</a> / <a href="/shop">Footwear</a> / {p.name}</p><Buy key={p.id} p={p} ctx={ctx} full/></section>
     <section className="wrap sec"><div className="head"><h2>You may also like</h2></div><Rail items={related} ctx={ctx} label="Related products"/></section></>;
 }
 
@@ -99,7 +99,7 @@ export function Finder({ctx}){
   const near=all.length?all:match(["budget","size"]);
   const art=done&&near[0]?near[0]:byId(["court","volt","metro","breeze"][step]||"volt");
   return <section className="finder"><div className="wrap">
-    <p className="crumbs"><a href="#home">Home</a> / Product finder</p>
+    <p className="crumbs"><a href="/">Home</a> / Product finder</p>
     <h1>Find your perfect pair</h1>
     <ol className="steps" aria-label="Progress">{["Category","Use","Budget","Size"].map((t,i)=><li key={t} className={i===step?"now":i<step?"done":""}><button disabled={i>step} onClick={()=>setStep(i)}>{t}{a[Q[i][0]]!==undefined&&i<step&&<small>{Q[i][2].find(o=>o[0]===a[Q[i][0]])[1]}</small>}</button></li>)}</ol>
     {!done?<div className="q"><div><h2>{Q[step][1]}</h2><div className={"opts"+(step===3?" nums":"")}>{Q[step][2].map(([v,l])=><button key={v} aria-pressed={a[Q[step][0]]===v} onClick={()=>{setA({...a,[Q[step][0]]:v});setStep(step+1)}}>{l}</button>)}</div>{step>0&&<button className="rm" onClick={()=>setStep(step-1)}>Back</button>}</div>
