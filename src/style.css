@@ -270,3 +270,4 @@ dialog[open]{animation:fade .2s}.drawer[open]{animation:fromR .25s ease-out}.dra
 .featscene .art{width:auto;height:90%;aspect-ratio:560/350;max-width:94%}.featscene .art svg{height:100%}
 @media (max-width:700px){.cats{grid-template-areas:"men men" "sports sports" "women casual" "sneakers kids"}.featscene .art{height:auto;width:96%}.featscene .art svg{height:auto}}
 .featscene>span{top:6%;opacity:.9}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

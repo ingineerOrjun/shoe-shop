@@ -1,6 +1,15 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+import { apiPlugin } from "./server/dev-plugin";
 
-export default defineConfig({
-  plugins: [react()],
+const root = fileURLToPath(new URL(".", import.meta.url));
+
+export default defineConfig(({ mode }) => {
+  // Server-side settings from .env (database, admin password, Telegram) for the local API
+  for (const [k, v] of Object.entries(loadEnv(mode, root, ""))) process.env[k] ??= v;
+  return {
+    root,
+    plugins: [react(), apiPlugin()],
+  };
 });

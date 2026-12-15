@@ -1,4 +1,4 @@
-import { PRODUCTS, rs, off, byId, applyFilters, EMPTY, PRICES, STYLES, USES, PRESETS } from "./data.js";
+import { PRODUCTS, rs, off, pick, applyFilters, EMPTY, PRICES, STYLES, USES, PRESETS } from "./data.js";
 import { COLORS } from "./art.js";
 import { Icon, Media, Art, Dialog, Photos } from "./ui.jsx";
 import { useState, useEffect, useContext } from "react";
@@ -36,7 +36,7 @@ function Filters({f,set}){
     <Group title="Size (EU)" k="size" cls="szs" f={f} set={set} options={sizes.map(s=>[s,s])}/>
     <Group title="Price (NPR)" k="price" f={f} set={set} options={PRICES.map(([k,l])=>[k,l])}/>
     <Group title="Colour" k="color" f={f} set={set} options={Object.keys(COLORS).map(c=>[c,c,<i key="i" style={{background:COLORS[c][0]}}/>])}/>
-    <details open><summary>Availability</summary><div className="checks"><button aria-pressed={f.avail} onClick={()=>set({...f,avail:!f.avail})}>Available only (sample data)</button><button aria-pressed={f.sale} onClick={()=>set({...f,sale:!f.sale})}>On sale</button></div></details>
+    <details open><summary>Availability</summary><div className="checks"><button aria-pressed={f.avail} onClick={()=>set({...f,avail:!f.avail})}>{PRODUCTS.some(p=>p.sample)?"Available only (sample data)":"Available only"}</button><button aria-pressed={f.sale} onClick={()=>set({...f,sale:!f.sale})}>On sale</button></div></details>
   </div>;
 }
 export function Shop({preset,ctx}){
@@ -52,7 +52,7 @@ export function Shop({preset,ctx}){
       <label className="sort">Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="newest">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label></div>
     <div className="shopgrid"><aside aria-label="Filters"><Filters f={f} set={set}/></aside>
       <div>{list.length?<div className="grid three">{list.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>:<div className="emptybox"><h3>{preset==="saved"?"No saved pairs yet":"No pairs match these filters"}</h3><p>{preset==="saved"?"Tap the heart on any shoe to keep it here.":"Try removing a filter."}</p><button className="btn dark" onClick={()=>set({...EMPTY})}>Show all footwear</button></div>}
-      <p className="demo">Demonstration collection. Products, prices and availability are samples.</p></div></div>
+      {PRODUCTS.some(p=>p.sample)&&<p className="demo">Demonstration collection. Products, prices and availability are samples.</p>}</div></div>
     <Dialog open={drawer} onClose={()=>setDrawer(false)} className="drawer left" label="Filters"><div className="pad"><h2>Filters</h2><Filters f={f} set={set}/><div className="stickyfoot"><button className="btn line" onClick={()=>set({...EMPTY})}>Clear</button><button className="btn orange" onClick={()=>setDrawer(false)}>Show {list.length} pairs</button></div></div></Dialog>
   </section>;
 }
@@ -66,15 +66,15 @@ export function Buy({p,ctx,full}){
   const pic=(k,s,l)=>col===p.cols[0]?<Media slot={"p-"+p.id+s} label={p.name+" "+l}><Art kind={k} type={p.type} col={col} label={p.name}/></Media>:<div className="media"><Art kind={k} type={p.type} col={col} label={p.name}/></div>;
   return <div className={"buy"+(full?" full":"")}>
     <div className="gallery"><div className={"stage v-"+kind}>{pic(kind,suf,label)}</div>
-      <div className="thumbs">{VIEWS.map(([k,l,s],i)=><button key={k} aria-pressed={i===shot} aria-label={l+" view"} onClick={()=>setShot(i)}>{col===p.cols[0]&&photos["p-"+p.id+s]?<img src={"/_blob/"+photos["p-"+p.id+s]} alt=""/>:<Art kind={k} type={p.type} col={col} label={l}/>}<span>{l}</span></button>)}</div></div>
-    <div className="buyinfo"><p className="kind">{p.gender.join(" and ")} / {p.style}</p>{full?<h1>{p.name}</h1>:<h2>{p.name}</h2>}<Price p={p}/>{p.was&&<i className="tag">{off(p)}% off (sample offer)</i>}
+      <div className="thumbs">{VIEWS.map(([k,l,s],i)=><button key={k} aria-pressed={i===shot} aria-label={l+" view"} onClick={()=>setShot(i)}>{col===p.cols[0]&&photos["p-"+p.id+s]?<img src={photos["p-"+p.id+s].thumb} alt="" loading="lazy"/>:<Art kind={k} type={p.type} col={col} label={l}/>}<span>{l}</span></button>)}</div></div>
+    <div className="buyinfo"><p className="kind">{p.gender.join(" and ")} / {p.style}</p>{full?<h1>{p.name}</h1>:<h2>{p.name}</h2>}<Price p={p}/>{p.was&&<i className="tag">{off(p)}% off{p.sample?" (sample offer)":""}</i>}
       <p>{p.desc}</p>
       <h4>Colour: {col}</h4><div className="swatches">{p.cols.map(c=><button key={c} aria-pressed={c===col} aria-label={c} onClick={()=>setCol(c)}><Art type={p.type} col={c} label={c}/></button>)}</div>
       <div className="szhead" id={"sizes-"+p.id}><h4>Size (EU)</h4><button className="rm" onClick={()=>setGuide(true)}>Size guide</button></div>
       <div className="sizes">{p.sizes.map(s=><button key={s} aria-pressed={s===size} onClick={()=>{setSize(s);setMsg("")}}>{s}</button>)}</div>
       <p role="alert" className="warn">{msg}</p>
       <div className="buyrow"><button className="btn orange" disabled={!p.available} onClick={add}>{p.available?"Add to bag":"Unavailable"}</button><button className={"heartbtn"+(saved?" on":"")} aria-pressed={saved} aria-label={"Save "+p.name} onClick={()=>ctx.toggle(p.id)}><Icon n="heart" fill={saved}/></button></div>
-      <p className="kind">{p.available?"Listed as available in this sample catalogue. Confirm your size with the shop.":"Marked unavailable in this sample catalogue."}</p>
+      <p className="kind">{p.sample?(p.available?"Listed as available in this sample catalogue. Confirm your size with the shop.":"Marked unavailable in this sample catalogue."):(p.available?"Listed as available. Confirm your size with the shop.":"Not available right now.")}</p>
       {full&&<div className="acc"><details open><summary>Product information</summary><p>Best for: {p.uses.join(", ").toLowerCase()}. Style: {p.style.toLowerCase()}. Colours: {p.cols.join(", ")}.</p><p>Materials and care: [To be added]</p></details>
         <details><summary>Delivery</summary><p>Pick up at the Koteshwor shop, or ask for delivery in Kathmandu Valley.<br/>Delivery time and charge: [To be added]</p></details>
         <details><summary>Exchange</summary><p>Exchange policy: [To be added]</p></details></div>}
@@ -97,13 +97,13 @@ export function Finder({ctx}){
   const match=keys=>PRODUCTS.filter(p=>keys.every(k=>{const v=a[k];if(v===undefined||v==="any")return true;if(k==="style")return p.style===v;if(k==="use")return p.uses.includes(v);if(k==="size")return p.sizes.includes(v);const r=PRICES.find(x=>x[0]===v);return p.price>=r[2]&&p.price<=r[3]}));
   const done=step===Q.length;const all=match(["style","use","budget","size"]);
   const near=all.length?all:match(["budget","size"]);
-  const art=done&&near[0]?near[0]:byId(["court","volt","metro","breeze"][step]||"volt");
+  const art=done&&near[0]?near[0]:pick([["court","volt","metro","breeze"][step]||"volt"],1)[0];
   return <section className="finder"><div className="wrap">
     <p className="crumbs"><a href="/">Home</a> / Product finder</p>
     <h1>Find your perfect pair</h1>
     <ol className="steps" aria-label="Progress">{["Category","Use","Budget","Size"].map((t,i)=><li key={t} className={i===step?"now":i<step?"done":""}><button disabled={i>step} onClick={()=>setStep(i)}>{t}{a[Q[i][0]]!==undefined&&i<step&&<small>{Q[i][2].find(o=>o[0]===a[Q[i][0]])[1]}</small>}</button></li>)}</ol>
     {!done?<div className="q"><div><h2>{Q[step][1]}</h2><div className={"opts"+(step===3?" nums":"")}>{Q[step][2].map(([v,l])=><button key={v} aria-pressed={a[Q[step][0]]===v} onClick={()=>{setA({...a,[Q[step][0]]:v});setStep(step+1)}}>{l}</button>)}</div>{step>0&&<button className="rm" onClick={()=>setStep(step-1)}>Back</button>}</div>
-      <div className="qart"><Art type={art.type} col={art.cols[0]} label={art.name}/><span>{match(Q.slice(0,step).map(x=>x[0])).length} pairs still in the running</span></div></div>
+      <div className="qart">{art&&<Art type={art.type} col={art.cols[0]} label={art.name}/>}<span>{match(Q.slice(0,step).map(x=>x[0])).length} pairs still in the running</span></div></div>
     :<div><h2>{all.length?`${all.length} ${all.length===1?"match":"matches"} for you`:near.length?"No exact match. Closest pairs for your budget and size":"Nothing fits that budget and size yet"}</h2>
       {near.length>0&&<div className="grid">{near.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>}<button className="btn line" style={{marginTop:28}} onClick={()=>{setA({});setStep(0)}}>Start again</button></div>}
   </div></section>;
