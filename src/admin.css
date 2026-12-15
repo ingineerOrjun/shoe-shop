@@ -1,0 +1,42 @@
+/* Owner area. Uses the brand variables from style.css only. */
+.adm{max-width:1100px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-left,0px)) 80px}
+.adm h1{font-size:2rem;text-transform:uppercase;letter-spacing:-.03em;margin:24px 0 16px}
+.adm h2{font-size:1.6rem}.adm h3{margin:28px 0 6px}
+.adm label{display:grid;gap:4px;font-weight:600;font-size:.85rem}
+.adm input:not([type=checkbox]):not([type=file]),.adm select,.adm textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--white);font-weight:400;font-size:1rem}
+.adm input:focus,.adm select:focus,.adm textarea:focus{border-color:var(--ink);outline:none}
+.adm small{font-weight:400;color:var(--grey)}
+.adm-login{max-width:380px;margin:8vh auto;display:grid;gap:14px}.adm-login form{display:grid;gap:12px}.adm-login>a{color:var(--grey)}
+.adm-err{color:#b3341a;font-weight:600;margin:4px 0;min-height:1em}
+.adm-note{background:var(--tile);border-radius:var(--r);padding:10px 14px;font-size:.9rem}
+.adm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.adm-top a{text-decoration:none}.adm-top>div{display:flex;gap:16px}
+.adm-top nav{display:flex;gap:6px;flex-wrap:wrap}
+.adm-top nav button,.adm-filters button{padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);font-weight:600;font-size:.85rem;text-transform:capitalize}
+.adm-top nav button[aria-selected=true],.adm-filters button[aria-pressed=true]{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.adm-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 16px}
+.adm-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.adm-orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.adm-order{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--steel);border-radius:var(--r);padding:14px 16px}
+.adm-order.s-new{border-left-color:var(--orange)}.adm-order.s-confirmed,.adm-order.s-ready{border-left-color:var(--ink)}.adm-order.s-cancelled{opacity:.65}
+.adm-order header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.adm-order header b{font:700 1.2rem var(--head)}.adm-order header span{color:var(--grey);font-size:.85rem}
+.adm-order header label{margin-left:auto;display:flex;align-items:center;gap:6px}.adm-order header select{width:auto;padding:6px 8px;font-size:.85rem}
+.adm-order p{margin:6px 0}.adm-order ul{margin:8px 0;padding-left:18px}.adm-order li{display:flex;justify-content:space-between;gap:10px}.adm-order li span{white-space:nowrap}
+.adm-total{font-weight:700;border-top:1px solid var(--line);padding-top:8px}
+.adm-table{display:grid;gap:8px;margin-top:12px}
+.adm-row{display:grid;grid-template-columns:72px 1fr auto auto auto;gap:14px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.adm-row .tag{margin-left:8px;position:static}
+.adm-avail{display:flex!important;align-items:center;gap:6px}.adm-rowacts{display:flex;gap:12px;align-items:center}
+.adm-thumb{aspect-ratio:4/3;background:var(--tile);border-radius:var(--r);display:grid;place-items:center;overflow:hidden}
+.adm-thumb img{width:100%;height:100%;object-fit:cover}.adm-thumb .art{width:90%}
+.adm-none{color:var(--grey);font-size:.8rem}
+.adm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:12px}
+.adm-photo{display:grid;gap:6px;align-content:start}.adm-photo>span{font-weight:600;font-size:.85rem}
+.adm-photo label.btn{position:relative;padding:10px 14px;display:flex}.adm-photo input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.adm-form{display:grid;gap:14px;max-width:760px}.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.adm-form fieldset{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.adm-form legend{font-weight:700;font-size:.85rem;padding:0 4px}
+.adm-checks{display:flex;flex-wrap:wrap;gap:8px 18px}.adm-checks label{display:flex;align-items:center;gap:6px;font-weight:500}
+.adm-checks input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange)}
+.adm-small{width:90px!important}
+.adm-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:700px){.adm-grid{grid-template-columns:1fr}.adm-row{grid-template-columns:56px 1fr;}.adm-row>:nth-child(n+3){grid-column:2}}
