@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { watchErrors } from "./helpers";
+import { adminLogin, watchErrors } from "./helpers";
 
 const PAGES = ["/", "/shop", "/shop/men", "/product/volt", "/finder", "/admin"];
 const WIDTHS = [375, 390, 430, 768, 1440];
@@ -31,4 +31,27 @@ test("mobile filter drawer and sticky add to bag", async ({ page }) => {
   await expect(sticky).toBeVisible();
   await sticky.getByRole("button", { name: "Select size" }).click();
   await expect(page.locator(".warn")).toHaveText("Choose a size first.");
+});
+
+test("owner area works on a phone: orders, products and the stock grid fit the screen", async ({ page, baseURL }) => {
+  const errors = watchErrors(page);
+  await adminLogin(page.request, baseURL!);
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  for (const width of [375, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Orders" })).toBeVisible();
+    expect(await overflow(), `orders at ${width}px`).toBeLessThanOrEqual(0);
+    await page.getByRole("tab", { name: "Products" }).click();
+    expect(await overflow(), `products at ${width}px`).toBeLessThanOrEqual(0);
+    // Widest stock grid in the sample data: 3 colours x 9 sizes. It scrolls inside its own box.
+    await page.getByRole("row").filter({ hasText: "Court 01" }).getByRole("button", { name: "Edit" }).click();
+    const cell = page.getByLabel("Rose, EU 44, pairs");
+    await expect(cell).toBeVisible();
+    expect(await overflow(), `stock grid at ${width}px`).toBeLessThanOrEqual(0);
+    await cell.scrollIntoViewIfNeeded();
+    await cell.fill("2");
+    await expect(page.getByRole("button", { name: "Save stock (1 changed)" })).toBeEnabled();
+  }
+  expect(errors).toEqual([]);
 });

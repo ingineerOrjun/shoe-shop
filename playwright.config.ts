@@ -22,6 +22,6 @@ export default defineConfig({
     command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}/api/catalog`,
     reuseExistingServer: false,
-    env: { LOCAL_DATA_DIR: ".data-test", ADMIN_PASSWORD, ADMIN_SESSION_SECRET: "x".repeat(40), SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", TELEGRAM_BOT_TOKEN: "", TELEGRAM_CHAT_ID: "" },
+    env: { LOCAL_DATA_DIR: ".data-test", ADMIN_PASSWORD, ADMIN_SESSION_SECRET: "x".repeat(40), SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", TELEGRAM_BOT_TOKEN: "", TELEGRAM_CHAT_ID: "", ORDER_LIMIT_PER_CONNECTION: "1000" },
   },
 });
