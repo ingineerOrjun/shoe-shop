@@ -167,3 +167,12 @@ revoke all on function save_product(jsonb) from public, anon, authenticated;
 revoke all on function set_stock(text, jsonb) from public, anon, authenticated;
 revoke all on function create_order(jsonb, integer, integer) from public, anon, authenticated;
 revoke all on function set_order_status(uuid, text) from public, anon, authenticated;
+
+-- ---------- defence in depth: the site's server uses only the service role ----------
+-- Row level security already hides every row from the public API roles; also take away their table rights,
+-- for these tables and for any created later in this schema.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
