@@ -1,5 +1,5 @@
 import { view } from "./art.js";
-import { rs, byId } from "./data.js";
+import { rs, byId, checkoutKey, soldOut } from "./data.js";
 import { postOrder } from "./api.js";
 import { useState, useEffect, useRef, useMemo, createContext, useContext } from "react";
 export const Photos=createContext({photos:{}});
@@ -24,20 +24,22 @@ export function Dialog({open,onClose,className,label,children}){
 export function Bag({bag,setQty,clear,onShop,onClose}){
   const [step,setStep]=useState("bag");const [result,setResult]=useState(null);const [err,setErr]=useState("");const [busy,setBusy]=useState(false);const [copied,setCopied]=useState("");
   const total=bag.reduce((n,l)=>n+l.q*byId(l.id).price,0);const box=useRef();
+  // One key per checkout: a double tap or a retry after a lost answer returns the same order instead of a second one
+  const key=useRef(null);
   async function place(e){e.preventDefault();const form=e.target;const f=Object.fromEntries(new FormData(form));setErr("");
     if(f.mode==="delivery"&&!f.address.trim()){setErr("Add a delivery address.");form.address.focus();return}
     const text=[`Name: ${f.name.trim()}`,`Mobile: ${f.phone.trim()}`,f.mode==="delivery"?"Delivery in Kathmandu Valley: "+f.address.trim():"Pick up at the shop",...bag.map(l=>`${l.q} x ${byId(l.id).name}, ${l.col}, EU ${l.size}, ${rs(l.q*byId(l.id).price)}`),`Total: ${rs(total)} (cash)`].join("\n");
-    setBusy(true);
-    const r=await postOrder({name:f.name,phone:f.phone,fulfilment:f.mode,address:f.address,website:f.website,paymentMethod:"cash",items:bag.map(({id,col,size,q})=>({id,col,size,q}))});
+    if(busy)return;setBusy(true);key.current??=checkoutKey();
+    const r=await postOrder({name:f.name,phone:f.phone,fulfilment:f.mode,address:f.address,website:f.website,paymentMethod:"cash",idempotencyKey:key.current,expectedTotal:total,items:bag.map(({id,col,size,q})=>({id,col,size,q}))});
     setBusy(false);
-    if(r.ok){setResult({sent:true,text:r.data.text,number:r.data.number});setStep("done");clear();return}
-    if(r.status===400){setErr(r.data.error);const el=r.data.field&&form.elements[r.data.field==="fulfilment"?"mode":r.data.field];el?.focus?.();return}
+    if(r.ok){key.current=null;setResult({sent:true,text:r.data.text,number:r.data.number});setStep("done");clear();return}
+    if(r.status>=400&&r.status<500&&r.data.error){setErr(r.data.error);const el=r.data.field&&form.elements[r.data.field==="fulfilment"?"mode":r.data.field];el?.focus?.();return}
     setResult({sent:false,text});setStep("done")}
   const copy=()=>{const fail=()=>{getSelection().selectAllChildren(box.current);setCopied("Selected. Copy it from your menu.")};navigator.clipboard?navigator.clipboard.writeText(result.text).then(()=>setCopied("Copied"),fail):fail()};
   if(step==="done")return <div className="pad"><h2>{result.sent?"Order placed":"Order not sent yet"}</h2><p>{result.sent?`Thank you. Your order number is ${result.number}. The shop will call you to confirm.`:"We could not reach the shop just now. Copy the order and give it to the shop, or try again later."}</p><div className="box" ref={box}>{result.text}</div><button className="btn dark" onClick={copy}>Copy order</button> <span role="status">{copied}</span></div>;
   if(!bag.length)return <div className="pad"><h2>Your bag</h2><p>Your bag is empty.</p><button className="btn orange" onClick={onShop}>Explore collection</button></div>;
   return <div className="pad"><h2>{step==="bag"?"Your bag":"Checkout"}</h2>
-    {step==="bag"?<>{bag.map((l,i)=>{const p=byId(l.id);return <div className="line-item" key={l.id+l.col+l.size}><div className="thumb"><Art type={p.type} col={l.col} label={p.name}/></div><div><b>{p.name}</b><span className="kind">{l.col}, EU {l.size}</span><div className="qty"><button onClick={()=>setQty(i,l.q-1)} aria-label="One less">&minus;</button>{l.q}<button onClick={()=>setQty(i,l.q+1)} aria-label="One more">+</button><button className="rm" onClick={()=>setQty(i,0)}>Remove</button></div></div><span className="price">{rs(p.price*l.q)}</span></div>})}
+    {step==="bag"?<>{bag.map((l,i)=>{const p=byId(l.id);return <div className="line-item" key={l.id+l.col+l.size}><div className="thumb"><Art type={p.type} col={l.col} label={p.name}/></div><div><b>{p.name}</b><span className="kind">{l.col}, EU {l.size}</span>{soldOut(p,l.col,l.size)&&<span className="warn">Sold out. Remove it to check out.</span>}<div className="qty"><button onClick={()=>setQty(i,l.q-1)} aria-label="One less">&minus;</button>{l.q}<button onClick={()=>setQty(i,l.q+1)} aria-label="One more">+</button><button className="rm" onClick={()=>setQty(i,0)}>Remove</button></div></div><span className="price">{rs(p.price*l.q)}</span></div>})}
       <p className="sub"><span>Subtotal</span><span>{rs(total)}</span></p><p className="sub"><span>Delivery</span><span>[To be confirmed]</span></p><p className="total"><span>Total before delivery</span><span>{rs(total)}</span></p><button className="btn orange wide" onClick={()=>setStep("pay")}>Proceed to checkout</button><button className="btn line wide" style={{marginTop:8}} onClick={onClose}>Continue shopping</button></>
     :<form onSubmit={place}><label>Full name<input name="name" required maxLength="80" autoComplete="name"/></label><label>Mobile number<input name="phone" type="tel" required pattern="(\+977[ \-]?)?9[0-9]{9}" title="10-digit mobile number starting with 9" autoComplete="tel"/></label>
       <label>How do you want it?<select name="mode"><option value="pickup">Pick up at the shop</option><option value="delivery">Delivery in Kathmandu Valley</option></select></label><input name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" className="hp"/><label>Delivery address (if delivery)<textarea name="address" rows="2" maxLength="300"/></label>

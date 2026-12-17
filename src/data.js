@@ -26,3 +26,13 @@ export function applyFilters(f,wish,sort){
   return l.sort({featured:(a,b)=>a.rank-b.rank,newest:(a,b)=>b.added-a.added,low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price}[sort]);
 }
 export const PRESETS={all:["All footwear",{}],men:["Men's footwear",{gender:["Men"]}],women:["Women's footwear",{gender:["Women"]}],kids:["Kids' footwear",{gender:["Kids"]}],sports:["Sports collection",{sport:true}],casual:["Casual shoes",{style:["Casual","Sandals"]}],sneakers:["Sneakers",{style:["Sneakers"]}],everyday:["Everyday footwear",{everyday:true}],new:["New arrivals",{isNew:true}],sale:["Sale",{sale:true}],saved:["Saved pairs",{saved:true}]};
+
+/** True when this colour and size has no pairs left (the server sends only which variants are sold out) */
+export const soldOut=(p,col,size)=>Boolean(p?.soldOut?.includes(col+"|"+size));
+/** A random one-time key for one checkout, so a repeated submit cannot create a second order */
+export function checkoutKey(){
+  if(globalThis.crypto?.randomUUID)return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}

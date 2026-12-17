@@ -1,4 +1,4 @@
-import { PRODUCTS, rs, off, pick, applyFilters, EMPTY, PRICES, STYLES, USES, PRESETS } from "./data.js";
+import { PRODUCTS, rs, off, pick, applyFilters, EMPTY, PRICES, STYLES, USES, PRESETS, soldOut } from "./data.js";
 import { COLORS } from "./art.js";
 import { Icon, Media, Art, Dialog, Photos } from "./ui.jsx";
 import { useState, useEffect, useContext } from "react";
@@ -18,7 +18,7 @@ export function Card({p,ctx}){
       <button className="quick" onClick={()=>ctx.quick(p.id)}>Quick view</button>
     </div>
     <div className="info"><h3><a href={"/product/"+p.id}>{p.name}</a></h3><span className="kind">{p.style}, {p.cols.length} colours</span><Price p={p}/><span className="kind">EU {p.sizes[0]} to {p.sizes.at(-1)}</span></div>
-    {open?<div className="pick" role="group" aria-label={"Choose a size for "+p.name}>{p.sizes.map(s=><button key={s} onClick={()=>{ctx.add(p.id,p.cols[0],s);setOpen(false)}}>{s}</button>)}</div>:null}
+    {open?<div className="pick" role="group" aria-label={"Choose a size for "+p.name}>{p.sizes.map(s=>{const out=soldOut(p,p.cols[0],s);return <button key={s} disabled={out} aria-label={out?`EU ${s}, sold out`:undefined} onClick={()=>{ctx.add(p.id,p.cols[0],s);setOpen(false)}}>{s}</button>})}</div>:null}
     <button className="btn add" disabled={!p.available} aria-expanded={open} onClick={()=>setOpen(!open)}>{!p.available?"Unavailable":open?"Choose a size":"Add to bag"}</button>
   </article>;
 }
@@ -69,9 +69,9 @@ export function Buy({p,ctx,full}){
       <div className="thumbs">{VIEWS.map(([k,l,s],i)=><button key={k} aria-pressed={i===shot} aria-label={l+" view"} onClick={()=>setShot(i)}>{col===p.cols[0]&&photos["p-"+p.id+s]?<img src={photos["p-"+p.id+s].thumb} alt="" loading="lazy"/>:<Art kind={k} type={p.type} col={col} label={l}/>}<span>{l}</span></button>)}</div></div>
     <div className="buyinfo"><p className="kind">{p.gender.join(" and ")} / {p.style}</p>{full?<h1>{p.name}</h1>:<h2>{p.name}</h2>}<Price p={p}/>{p.was&&<i className="tag">{off(p)}% off{p.sample?" (sample offer)":""}</i>}
       <p>{p.desc}</p>
-      <h4>Colour: {col}</h4><div className="swatches">{p.cols.map(c=><button key={c} aria-pressed={c===col} aria-label={c} onClick={()=>setCol(c)}><Art type={p.type} col={c} label={c}/></button>)}</div>
+      <h4>Colour: {col}</h4><div className="swatches">{p.cols.map(c=><button key={c} aria-pressed={c===col} aria-label={c} onClick={()=>{setCol(c);if(size&&soldOut(p,c,size))setSize(null)}}><Art type={p.type} col={c} label={c}/></button>)}</div>
       <div className="szhead" id={"sizes-"+p.id}><h4>Size (EU)</h4><button className="rm" onClick={()=>setGuide(true)}>Size guide</button></div>
-      <div className="sizes">{p.sizes.map(s=><button key={s} aria-pressed={s===size} onClick={()=>{setSize(s);setMsg("")}}>{s}</button>)}</div>
+      <div className="sizes">{p.sizes.map(s=>{const out=soldOut(p,col,s);return <button key={s} aria-pressed={s===size} disabled={out} aria-label={out?`EU ${s}, sold out in ${col}`:undefined} onClick={()=>{setSize(s);setMsg("")}}>{s}</button>})}</div>
       <p role="alert" className="warn">{msg}</p>
       <div className="buyrow"><button className="btn orange" disabled={!p.available} onClick={add}>{p.available?"Add to bag":"Unavailable"}</button><button className={"heartbtn"+(saved?" on":"")} aria-pressed={saved} aria-label={"Save "+p.name} onClick={()=>ctx.toggle(p.id)}><Icon n="heart" fill={saved}/></button></div>
       <p className="kind">{p.sample?(p.available?"Listed as available in this sample catalogue. Confirm your size with the shop.":"Marked unavailable in this sample catalogue."):(p.available?"Listed as available. Confirm your size with the shop.":"Not available right now.")}</p>

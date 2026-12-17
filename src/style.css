@@ -275,3 +275,6 @@ dialog[open]{animation:fade .2s}.drawer[open]{animation:fromR .25s ease-out}.dra
 .sort{min-width:0}.sort select{min-width:0;max-width:100%}
 @media (max-width:420px){.sort>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 .rm{min-height:24px;min-width:24px}
+
+/* Sold-out sizes: still listed so customers see the range, but cannot be chosen */
+.sizes button:disabled,.pick button:disabled{color:var(--grey);text-decoration:line-through;cursor:not-allowed;background:transparent}.pick button:disabled:hover{background:transparent;color:var(--grey)}
