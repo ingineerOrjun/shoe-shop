@@ -91,15 +91,16 @@ export async function handle(req: Request, clientIp = "local"): Promise<Response
   const path = url.pathname.replace(/\/+$/, "");
   const m = req.method;
   try {
+    // robots.txt needs no database, so it keeps working even when the database is down
+    if (path === "/robots.txt" && m === "GET") {
+      return new Response(robots((process.env.SITE_URL || url.origin).replace(/\/$/, "")), { headers: { ...SECURITY_HEADERS, "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
     const store = getStore();
 
     // ---------- public ----------
     if (path === "/api/catalog" && m === "GET") return json(await catalog(), 200, CDN_CACHE);
     if (path === "/sitemap.xml" && m === "GET") {
       return new Response(sitemap((process.env.SITE_URL || url.origin).replace(/\/$/, ""), await store.listProducts()), { headers: { ...SECURITY_HEADERS, "content-type": "application/xml; charset=utf-8", ...CDN_CACHE } });
-    }
-    if (path === "/robots.txt" && m === "GET") {
-      return new Response(robots((process.env.SITE_URL || url.origin).replace(/\/$/, "")), { headers: { ...SECURITY_HEADERS, "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
     let hit = path.match(/^\/api\/products\/([a-z0-9-]+)$/);
     if (hit && m === "GET") {
