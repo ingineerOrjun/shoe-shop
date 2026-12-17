@@ -1,6 +1,7 @@
 import { PRODUCTS, rs, off, pick, applyFilters, EMPTY, PRICES, STYLES, USES, PRESETS, soldOut } from "./data.js";
 import { COLORS } from "./art.js";
 import { Icon, Media, Art, Dialog, Photos } from "./ui.jsx";
+import { Badge } from "./ds.jsx";
 import { useState, useEffect, useContext } from "react";
 
 export const Price=({p})=><span className="price">{rs(p.price)}{p.was&&<s aria-label={"Original price "+rs(p.was)}>{rs(p.was)}</s>}</span>;
@@ -13,15 +14,18 @@ export function Card({p,ctx}){
         <Media slot={"p-"+p.id} label={p.name}><Art type={p.type} col={p.cols[0]} label={p.name}/></Media>
         <Media slot={"p-"+p.id+"-2"} label={p.name+" pair"} className="alt"><Art kind="pair" type={p.type} col={p.cols[0]} label={p.name}/></Media>
       </a>
-      <span className="tags">{p.was&&<i className="tag">{off(p)}% off</i>}{p.isNew&&<i className="tag dark">New</i>}{!p.available&&<i className="tag grey">Unavailable</i>}</span>
+      <span className="tags">{p.was&&<Badge tone="sale">{off(p)}% off</Badge>}{p.isNew&&<Badge tone="new">New</Badge>}{!p.available&&<Badge tone="muted">Unavailable</Badge>}</span>
       <button className={"heart"+(saved?" on":"")} aria-pressed={saved} aria-label={"Save "+p.name} onClick={()=>ctx.toggle(p.id)}><Icon n="heart" fill={saved}/></button>
       <button className="quick" onClick={()=>ctx.quick(p.id)}>Quick view</button>
     </div>
-    <div className="info"><h3><a href={"/product/"+p.id}>{p.name}</a></h3><span className="kind">{p.style}, {p.cols.length} colours</span><Price p={p}/><span className="kind">EU {p.sizes[0]} to {p.sizes.at(-1)}</span></div>
-    {open?<div className="pick" role="group" aria-label={"Choose a size for "+p.name}>{p.sizes.map(s=>{const out=soldOut(p,p.cols[0],s);return <button key={s} disabled={out} aria-label={out?`EU ${s}, sold out`:undefined} onClick={()=>{ctx.add(p.id,p.cols[0],s);setOpen(false)}}>{s}</button>})}</div>:null}
+    <div className="info"><span className="ds-cat">{p.style}</span><h3><a href={"/product/"+p.id}>{p.name}</a></h3><Price p={p}/>
+      <span className="ds-meta"><Swatches cols={p.cols}/><span className="kind">EU {p.sizes[0]}–{p.sizes.at(-1)}</span></span></div>
+    {open?<div className="pick" role="group" aria-label={"Choose a size for "+p.name+" in "+p.cols[0]}>{p.sizes.map(s=>{const out=soldOut(p,p.cols[0],s);return <button key={s} disabled={out} aria-label={out?`EU ${s}, sold out`:undefined} onClick={()=>{ctx.add(p.id,p.cols[0],s);setOpen(false)}}>{s}</button>})}</div>:null}
     <button className="btn add" disabled={!p.available} aria-expanded={open} onClick={()=>setOpen(!open)}>{!p.available?"Unavailable":open?"Choose a size":"Add to bag"}</button>
   </article>;
 }
+/** Colour availability as small dots; one accessible label for the whole set */
+export const Swatches=({cols})=><span className="ds-dots" role="img" aria-label={cols.length+(cols.length===1?" colour: ":" colours: ")+cols.join(", ")}>{cols.map(c=><i key={c} style={{background:(COLORS[c]||COLORS.Steel)[0]}}/>)}</span>;
 export const Rail=({items,ctx,label})=><div className="rail" tabIndex="0" aria-label={label}>{items.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>;
 
 const toggleIn=(f,k,v)=>({...f,[k]:f[k].includes(v)?f[k].filter(x=>x!==v):[...f[k],v]});

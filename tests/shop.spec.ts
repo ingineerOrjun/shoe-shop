@@ -162,3 +162,62 @@ test("search opens ready to type", async ({ page }) => {
   await expect(page.getByRole("searchbox", { name: "Search shoes" })).toHaveValue("runner");
   await expect(page.getByRole("dialog", { name: "Search" }).getByText("1 result")).toBeVisible();
 });
+
+test.describe("homepage v2", () => {
+  test("hero, categories, collections and store link to real routes", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Find your\s*next move\./i);
+    await expect(page.getByRole("link", { name: "Explore collection" }).first()).toHaveAttribute("href", "/shop");
+    await expect(page.getByRole("link", { name: "Find your style" })).toHaveAttribute("href", "/finder");
+    // Illustrations are labelled while no real photograph is uploaded
+    await expect(page.locator("#home").getByText("Sample visual · photography to be added")).toBeVisible();
+
+    // Five categories, each leading to an existing shop page
+    for (const [name, path] of [["Men", "/shop/men"], ["Women", "/shop/women"], ["Sports", "/shop/sports"], ["Casual", "/shop/casual"], ["Kids", "/shop/kids"]])
+      await expect(page.getByRole("link", { name: "Shop " + name, exact: true })).toHaveAttribute("href", path);
+
+    // Collection tabs swap the products and the "view all" link; samples are marked as samples
+    const latest = page.locator("#latest");
+    await expect(latest.getByText(/Sample products shown for design preview/)).toBeVisible();
+    await expect(latest.locator(".card")).toHaveCount(4);
+    await latest.getByRole("button", { name: "Sport & performance" }).click();
+    await expect(latest.getByRole("link", { name: /View all sport/i })).toHaveAttribute("href", "/shop/sports");
+    await latest.locator(".card h3 a").first().click();
+    await expect(page).toHaveURL(/\/product\//);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    // Store details keep the placeholders and the real directions link
+    await page.goto("/#visit");
+    const visit = page.locator("#visit");
+    await expect(visit.getByText("Sahyoginagar Marga, Koteshwor, Kathmandu, Nepal")).toBeVisible();
+    await expect(visit.locator("dd.ph")).toHaveText(["[To be added]", "[To be added]", "[To be added]"]);
+    await expect(visit.getByRole("link", { name: "Get directions" })).toHaveAttribute("href", /google\.com\/maps/);
+    expect(errors).toEqual([]);
+  });
+
+  test("wishlist and bag still work from the homepage cards", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    const card = page.locator("#latest .card").first();
+    await card.getByRole("button", { name: /^Save / }).click();
+    await expect(page.getByRole("link", { name: "Saved, 1 items" })).toBeVisible();
+    await card.getByRole("button", { name: "Add to bag" }).click();
+    await card.getByRole("group").getByRole("button").filter({ hasNotText: /sold out/ }).first().click();
+    await expect(page.getByRole("dialog", { name: "Shopping bag" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Shopping bag, 1 items" })).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+
+  test("header navigation is keyboard reachable with a visible focus ring", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab"); // skip link
+    await page.keyboard.press("Tab"); // announcement "Visit us"
+    await page.keyboard.press("Tab"); // logo
+    await page.keyboard.press("Tab"); // first nav item
+    const focused = page.locator(":focus");
+    await expect(focused).toHaveText("Men");
+    const outline = await focused.evaluate(el => getComputedStyle(el).outlineStyle);
+    expect(outline).not.toBe("none");
+  });
+});

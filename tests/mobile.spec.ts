@@ -55,3 +55,22 @@ test("owner area works on a phone: orders, products and the stock grid fit the s
   }
   expect(errors).toEqual([]);
 });
+
+test("homepage on a phone: hero actions above the fold and the grouped menu", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [width, height] of [[375, 812], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cta = page.getByRole("link", { name: "Find your style" });
+    const box = (await cta.boundingBox())!;
+    expect(box.y + box.height, `hero buttons visible at ${width}px`).toBeLessThanOrEqual(height);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu.getByRole("heading", { name: "Shop" })).toBeVisible();
+  await menu.getByRole("link", { name: "Visit the store" }).click();
+  await expect(page).toHaveURL(/#visit$/);
+  await expect(page.getByRole("heading", { name: "Come find your perfect fit." })).toBeInViewport();
+  expect(errors).toEqual([]);
+});

@@ -1,0 +1,61 @@
+/* REELO Design System V1: tokens.
+   Brand palette (BRAND.md): Midnight #111827, Ivory #F5F3EE, Orange #E84B2C, Steel #8B929C, White #FFFFFF.
+   Support tones are derived from the palette and documented here; contrast ratios measured against Ivory unless noted.
+   Rules: see docs/BRAND_EXPERIENCE_STRATEGY.md. Orange is an accent: primary action, active state, sale badge, step line. */
+:root{
+  /* Palette */
+  --midnight:#111827; --ivory:#f5f3ee; --orange:#e84b2c; --steel:#8b929c; --white:#fff;
+  /* Support tones (derived) */
+  --midnight-deep:#0b101c;    /* footer, deepest dark */
+  --midnight-raised:#1a2234;  /* raised surface on dark */
+  --stone:#e9e6df;            /* image stage on light */
+  --sand:#dcd8cf;             /* hairlines on light (decorative only, 1.28:1) */
+  --slate:#525a69;            /* secondary text on light, 6.4:1 */
+  --mist:#c9ccd3;             /* secondary text on dark, 11:1 on midnight-deep */
+
+  /* Semantic colour */
+  --bg-page:var(--ivory); --bg-surface:var(--white); --bg-stage:var(--stone);
+  --bg-inverse:var(--midnight); --bg-inverse-deep:var(--midnight-deep);
+  --text-primary:var(--midnight); --text-secondary:var(--slate);
+  --text-inverse:var(--ivory); --text-inverse-secondary:var(--mist);
+  --border:var(--sand); --border-strong:var(--midnight); --border-inverse:#3a4257;
+  --action-primary:var(--orange); --action-primary-text:var(--midnight); /* 4.62:1 */
+  --action-primary-hover:color-mix(in srgb,var(--orange) 88%,var(--midnight));
+  --action-secondary:var(--midnight); --action-secondary-text:var(--white);
+  --hover-surface:var(--stone);
+  --focus:var(--orange); --focus-on-orange:var(--midnight);
+  --disabled-text:var(--slate); --disabled-opacity:.45;
+  --success:#1f6b45;  /* 6.2:1 on ivory */
+  --warning:#8a5a00;  /* 5.3:1 on ivory */
+  --error:#b3341a;    /* 5.6:1 on ivory */
+
+  /* Typography */
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+  --fs-display:clamp(3.6rem,10.4vw,9.6rem);
+  --fs-h1:clamp(2.2rem,5vw,4rem);
+  --fs-h2:clamp(1.9rem,4vw,3.25rem);
+  --fs-h3:clamp(1.1rem,1.6vw,1.3rem);
+  --fs-body:1rem; --fs-body-lg:1.08rem; --fs-small:.86rem; --fs-label:.74rem; --fs-price:1rem; --fs-button:.8rem;
+  --lh-tight:.9; --lh-heading:1.04; --lh-body:1.6;
+  --track-display:-.055em; --track-heading:-.035em; --track-label:.2em; --track-button:.08em;
+
+  /* Spacing (8-point) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --gutter:max(20px,env(safe-area-inset-left,0px)); --gutter-r:max(20px,env(safe-area-inset-right,0px));
+  --content-max:1360px; --text-max:60ch;
+  --section-y:var(--s9); --grid-gap:var(--s4); --grid-gap-y:var(--s6);
+
+  /* Shape, depth, layers, motion */
+  --radius:6px; --radius-sm:3px; --radius-round:999px;
+  --shadow-float:0 18px 48px rgba(11,16,28,.22); --shadow-bar:0 -6px 24px rgba(11,16,28,.10);
+  --z-sticky:10; --z-header:20; --z-overlay:30; --z-toast:40; --z-skip:50;
+  --ease-out:cubic-bezier(.2,.8,.2,1); --t-fast:.15s; --t-base:.25s; --t-slow:.45s;
+  --header-h:68px; --announce-h:32px; --tap:44px;
+
+  /* Legacy names used across the existing stylesheet (kept as aliases) */
+  --ink:var(--midnight); --grey:var(--slate); --line:var(--sand); --tile:var(--stone); --r:var(--radius);
+  --head:var(--font-display); --body:var(--font-body);
+  color-scheme:light;
+}
+@media (max-width:1000px){:root{--section-y:var(--s8)}}
+@media (max-width:700px){:root{--header-h:58px;--section-y:var(--s7);--grid-gap:var(--s2);--grid-gap-y:var(--s5)}}

@@ -8,7 +8,8 @@ import { rs, STYLES, USES, GENDERS, ART_TYPES, setCatalog } from "./data.js";
 
 const STATUSES=["new","confirmed","ready","delivered","cancelled"];
 const VIEWS=[["","Side"],["-2","Pair"],["-3","Detail"],["-4","Sole"]];
-const SITE_SLOTS=[["hero","Home page, top banner"],["feature","Home page, featured pair"],["campaign","Home page, sports banner"],["everyday","Home page, everyday banner"],["story","About section"],["store","Store photograph"],["cat-men","Category: Men"],["cat-women","Category: Women"],["cat-sports","Category: Sports"],["cat-casual","Category: Casual"],["cat-sneakers","Category: Sneakers"],["cat-kids","Category: Kids"]];
+// Labels match Homepage V2. "feature", "everyday", "story" and "cat-sneakers" are kept for existing uploads but not shown on the home page now.
+const SITE_SLOTS=[["hero","Home page, campaign hero (wide)"],["campaign","Home page, \"Made for the way you move\""],["store","Home page, store photograph"],["cat-men","Category tile: Men"],["cat-women","Category tile: Women"],["cat-sports","Category tile: Sports"],["cat-casual","Category tile: Casual"],["cat-kids","Category tile: Kids"],["feature","Not shown now: old featured pair"],["everyday","Not shown now: old everyday banner"],["story","Not shown now: old about image"],["cat-sneakers","Not shown now: Sneakers tile"]];
 const when=iso=>new Date(iso).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 
 // Keeps the storefront in step after a change
