@@ -17,7 +17,7 @@ export function Media({slot,className="",children,label,sizes="(max-width:700px)
 export const Art=({type,col,label,kind="side",className="art"})=>{const html=useMemo(()=>view(kind,type,col,label||type),[kind,type,col,label]);return <div className={className} dangerouslySetInnerHTML={{__html:html}}/>};
 export function Dialog({open,onClose,className,label,children}){
   const ref=useRef();
-  useEffect(()=>{const d=ref.current;if(open&&!d.open)d.showModal();if(!open&&d.open)d.close()},[open]);
+  useEffect(()=>{const d=ref.current;if(open&&!d.open){d.showModal();d.querySelector("[data-autofocus]")?.focus()}if(!open&&d.open)d.close()},[open]);
   return <dialog ref={ref} className={className} aria-label={label} onClose={onClose} onClick={e=>e.target===ref.current&&onClose()}>{open&&<div className="inner"><button className="x" onClick={onClose} aria-label="Close"><Icon n="close"/></button>{children}</div>}</dialog>;
 }
 

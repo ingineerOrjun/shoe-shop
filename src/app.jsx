@@ -80,7 +80,7 @@ function Home({ctx}){
 function Search({onClose}){
   const [q,setQ]=useState("");const t=q.trim().toLowerCase();
   const list=t?PRODUCTS.filter(p=>[p.name,p.style,...p.uses,...p.gender,...p.cols].join(" ").toLowerCase().split(/\s+/).some(w=>w.startsWith(t))||p.name.toLowerCase().includes(t)):PRODUCTS.filter(p=>p.isNew);
-  return <div className="pad"><h2>Search</h2><input autoFocus type="search" className="q" placeholder="Name, colour, use or style" aria-label="Search shoes" value={q} onChange={e=>setQ(e.target.value)}/>
+  return <div className="pad"><h2>Search</h2><input autoFocus data-autofocus type="search" className="q" placeholder="Name, colour, use or style" aria-label="Search shoes" value={q} onChange={e=>setQ(e.target.value)}/>
     <div className="sugg">{["Running","College","Office","Boots","Kids","Black"].map(s=><button key={s} onClick={()=>setQ(s)}>{s}</button>)}</div>
     <h4>{t?`${list.length} ${list.length===1?"result":"results"}`:"New in"}</h4>
     <div className="results">{list.map(p=><a key={p.id} href={"/product/"+p.id} onClick={onClose}><div className="thumb"><Art type={p.type} col={p.cols[0]} label={p.name}/></div><span><b>{p.name}</b><span className="kind">{p.style}</span></span><span className="price">{rs(p.price)}</span></a>)}{!list.length&&<p>No shoes match "{q}". Try a suggestion above.</p>}</div></div>;

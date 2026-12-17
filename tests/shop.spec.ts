@@ -154,3 +154,11 @@ test("pages carry their own title, share tags and status", async ({ request }) =
   expect(sitemap).toContain("/shop/kids</loc>");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
 });
+
+test("search opens ready to type", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.keyboard.type("runner");
+  await expect(page.getByRole("searchbox", { name: "Search shoes" })).toHaveValue("runner");
+  await expect(page.getByRole("dialog", { name: "Search" }).getByText("1 result")).toBeVisible();
+});
