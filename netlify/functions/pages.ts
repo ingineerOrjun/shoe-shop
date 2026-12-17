@@ -3,6 +3,7 @@
 import type { Config } from "@netlify/functions";
 import { TEMPLATE } from "../../server/generated/template.js";
 import { renderPage } from "../../server/pages.js";
+import { PAGE_HEADERS } from "../../server/headers.js";
 
 export default async (req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
@@ -11,6 +12,7 @@ export default async (req: Request) => {
     return new Response(html, {
       status,
       headers: {
+        ...PAGE_HEADERS,
         "content-type": "text/html; charset=utf-8",
         "cache-control": "public, max-age=0, must-revalidate",
         "netlify-cdn-cache-control": "public, durable, s-maxage=60, stale-while-revalidate=600",
@@ -21,7 +23,7 @@ export default async (req: Request) => {
   } catch (e) {
     console.error("[pages]", e);
     // Fall back to the plain page: the browser then loads the catalogue from /api/catalog itself
-    return new Response(TEMPLATE, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    return new Response(TEMPLATE, { status: 200, headers: { ...PAGE_HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
 };
 

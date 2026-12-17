@@ -5,15 +5,17 @@ export const COLORS = {
   Steel:["#8b929c","#111827","#f5f3ee"], Tan:["#b4793f","#f0d6a8","#35261a"], Black:["#16181d","#8b929c","#0c0d10"], Rose:["#d9a193","#111827","#f5f3ee"]
 };
 // views: side, pair, detail, sole
+// Text placed inside SVG markup: product names come from the database, so escape them
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function view(kind, type, color, label){
   if(kind==="side") return shoe(type,color,label);
   const svg=shoe(type,color,label);
   if(kind==="detail") return svg.replace('viewBox="28 14 472 264"','viewBox="190 60 230 190"');
   if(kind==="pair"){const inner=svg.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
-    return `<svg viewBox="0 -30 560 350" role="img" aria-label="${label} pair"><g transform="translate(70 -44) scale(.92)" opacity=".92">${inner}</g><g transform="translate(-6 46)">${inner}</g></svg>`;}
+    return `<svg viewBox="0 -30 560 350" role="img" aria-label="${esc(label)} pair"><g transform="translate(70 -44) scale(.92)" opacity=".92">${inner}</g><g transform="translate(-6 46)">${inner}</g></svg>`;}
   const [u,a,s]=COLORS[color];let lug="";
   for(let y=66;y<400;y+=30){if(y>240&&y<290)continue;const w=y<240?104:74;lug+=`<path d="M${150-w/2} ${y}l${w/2} 13 ${w/2} -13v11l${-w/2} 13 ${-w/2} -13Z" fill="${a}" opacity=".85"/>`}
-  return `<svg viewBox="0 0 300 440" role="img" aria-label="${label} sole"><path d="M150 14C218 14 248 76 240 150C234 205 212 232 214 280C232 330 232 426 150 428C68 426 68 330 86 280C88 232 66 205 60 150C52 76 82 14 150 14Z" fill="${s}" stroke="${u}" stroke-width="12"/>${lug}</svg>`;
+  return `<svg viewBox="0 0 300 440" role="img" aria-label="${esc(label)} sole"><path d="M150 14C218 14 248 76 240 150C234 205 212 232 214 280C232 330 232 426 150 428C68 426 68 330 86 280C88 232 66 205 60 150C52 76 82 14 150 14Z" fill="${s}" stroke="${u}" stroke-width="12"/>${lug}</svg>`;
 }
 export function shoe(type, color, label) {
   const [u,a,s] = COLORS[color]; const n = ++uid, g="g"+n, m="m"+n, sg="s"+n;
@@ -68,7 +70,7 @@ export function shoe(type, color, label) {
      +up("M80 200C70 156 80 116 104 100L134 108C118 134 118 170 130 202Z")+up("M96 120C130 146 168 150 206 140L196 166C160 176 118 166 92 140Z")
      +P("M262 128l30 -6 8 22 -30 6Z","none",`stroke="${a}" stroke-width="5"`)+st("M184 196C210 160 252 130 302 130M316 196C324 158 354 136 390 138M108 130C140 154 170 156 200 148");
   }
-  return `<svg viewBox="28 14 472 264" role="img" aria-label="${label||type}"><defs>
+  return `<svg viewBox="28 14 472 264" role="img" aria-label="${esc(label||type)}"><defs>
 <linearGradient id="${g}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></linearGradient>
 <linearGradient id="${sg}" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <pattern id="${m}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="2" cy="2" r="1.3" fill="#000" opacity=".16"/></pattern></defs>${b}</svg>`;
