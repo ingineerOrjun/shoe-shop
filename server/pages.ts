@@ -1,6 +1,7 @@
 // Fills the page template with the title, description, share tags, structured data and the catalogue,
 // so crawlers and link previews see real content and the browser needs no extra request.
 import { pageMeta, jsonLd, SITE_NAME } from "../src/seo.js";
+import { noindexSite } from "./seo.js";
 import { catalog } from "./api.js";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -12,6 +13,7 @@ export async function renderPage(template: string, reqUrl: string): Promise<{ st
   const origin = (process.env.SITE_URL || url.origin).replace(/\/$/, "");
   const data = await catalog();
   const meta = pageMeta(url.pathname, data.products, data.photos);
+  if (noindexSite()) meta.index = false;
   const abs = (u: string) => (u.startsWith("http") ? u : origin + u);
   const canonical = origin + (url.pathname.replace(/\/+$/, "") || "/");
   const ld = jsonLd(meta, origin, url.pathname.replace(/\/+$/, "") || "/");

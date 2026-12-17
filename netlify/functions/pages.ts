@@ -22,8 +22,9 @@ export default async (req: Request) => {
     });
   } catch (e) {
     console.error("[pages]", e);
-    // Fall back to the plain page: the browser then loads the catalogue from /api/catalog itself
-    return new Response(TEMPLATE, { status: 200, headers: { ...PAGE_HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    // Fall back to the plain page: the browser then loads the catalogue from /api/catalog itself.
+    // 503 tells search engines this is a temporary fault, so they do not index an empty page.
+    return new Response(TEMPLATE, { status: 503, headers: { "retry-after": "300", "x-robots-tag": "noindex", ...PAGE_HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
 };
 
