@@ -10,3 +10,4 @@ playwright-report
 server/generated/template.js
 .data-test
 .data-unit
+.data-staging-sim

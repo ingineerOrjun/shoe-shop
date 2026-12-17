@@ -72,6 +72,8 @@ Also confirm the spelling of the shop name: the site uses "Juta Ghar", while the
 
 ## Deploy to Netlify (free plan)
 
+Set up and pass the **staging** checks in [STAGING.md](STAGING.md) first, then repeat these steps for the real shop.
+
 ### 1. Supabase: database and photo storage
 
 1. Create a free account at https://supabase.com and a **New project**. Choose a region near Nepal (for example Mumbai).
@@ -113,6 +115,7 @@ Without these two settings, orders are still saved and appear in `/admin`. Only 
 | `SITE_URL` | yes | The public address, e.g. `https://reelo.netlify.app` or your own domain. Used for share links, the sitemap and Telegram messages. |
 | `TELEGRAM_BOT_TOKEN` | no | From Telegram step 1 |
 | `TELEGRAM_CHAT_ID` | no | From Telegram step 3 |
+| `SITE_NOINDEX` | no | `1` on staging or test sites: keeps them out of search engines. Never on the real shop. |
 | `ORDER_LIMIT_PER_CONNECTION` | no | Orders allowed per hour from one internet connection. Default 5. |
 | `ORDER_LIMIT_PER_PHONE` | no | Orders allowed per hour for one mobile number (cancelled ones not counted). Default 3. |
 
