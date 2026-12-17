@@ -1,7 +1,7 @@
 // SAMPLE DATA FOR DEMONSTRATION ONLY.
 // These shoes, prices, sizes and colours are made up. They are not real stock.
 // Seeded with isSample = true. Remove them all with: npm run seed:remove
-import type { ProductInput } from "../server/types.js";
+import type { ProductInput, StockRow } from "../server/types.js";
 
 const r = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // id, name, style, art, price, original price (sale), colours, gender, uses, sizes, age rank (higher = newer), available, description
@@ -34,3 +34,12 @@ export const SAMPLE_PRODUCTS: ProductInput[] = rows.map(([id, name, style, type,
   position: i,
   createdAt: new Date(base + age * 86_400_000).toISOString(),
 }));
+
+// SAMPLE STOCK: 4 pairs of every colour and size, with a few sold out so the "sold out" display can be seen.
+const SOLD_OUT: Record<string, string[]> = { volt: ["Ember|44", "Midnight|38"], court: ["Rose|*"], summit: ["Tan|37"] };
+export function sampleStock(p: Pick<ProductInput, "id" | "colours" | "sizes">): StockRow[] {
+  const out = SOLD_OUT[p.id] ?? [];
+  return p.colours.flatMap(colour => p.sizes.map(size => ({
+    colour, size, quantity: out.includes(`${colour}|${size}`) || out.includes(`${colour}|*`) ? 0 : 4,
+  })));
+}

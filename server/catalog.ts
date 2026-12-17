@@ -22,7 +22,10 @@ export function toClient(p: Product): ClientProduct {
     id: p.id, name: p.name, style: p.style, type: p.type,
     price: sale ?? p.price, was: sale != null ? p.price : null,
     cols: p.colours, gender: p.genders, uses: p.uses, sizes: p.sizes,
-    added: Date.parse(p.createdAt), available: p.available, desc: p.description, isNew: p.isNew, sample: p.isSample,
+    added: Date.parse(p.createdAt), desc: p.description, isNew: p.isNew, sample: p.isSample,
+    // No pairs of any colour or size: shown as unavailable
+    available: p.available && p.stock.some(r => r.quantity > 0),
+    soldOut: p.stock.filter(r => r.quantity <= 0).map(r => `${r.colour}|${r.size}`),
   };
 }
 
@@ -67,6 +70,7 @@ export function parseProduct(body: any, existing?: Product | null): ProductInput
   const description = str(body.description);
   if (description.length > 1000) throw new InputError("Keep the description under 1,000 characters.", "description");
   const position = Number.isInteger(int(body.position)) ? int(body.position) : existing?.position ?? 1000;
+  if (position < 0 || position > 1_000_000) throw new InputError("Use a display order between 0 and 1,000,000.", "position");
   return {
     id, name, style, type, price, salePrice, colours, genders, uses, sizes, description,
     available: body.available !== false,

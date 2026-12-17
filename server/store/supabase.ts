@@ -1,15 +1,20 @@
 // Production store: Supabase Postgres + Supabase Storage (bucket "photos").
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (server only, never sent to the browser).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { ImageFile, NewOrder, Order, OrderStatus, Photo, Product, ProductInput, Store } from "../types.js";
+import { StoreRefusal, type ImageFile, type NewOrder, type Order, type OrderOptions, type OrderStatus, type Photo, type Product, type ProductInput, type StockChange, type Store } from "../types.js";
 import { productSlots } from "../catalog.js";
 
 const BUCKET = "photos";
 const EXT = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
-const PRODUCT_COLUMNS = "id,name,style,art_type,price,sale_price,genders,uses,description,available,is_new,is_sample,position,created_at,product_colours(name,position),product_sizes(size)";
+const PRODUCT_COLUMNS = "id,name,style,art_type,price,sale_price,genders,uses,description,available,is_new,is_sample,position,created_at,product_colours(name,position),product_sizes(size),product_stock(colour,size,quantity)";
 const ORDER_COLUMNS = "*,order_items(product_id,product_name,colour,size,quantity,unit_price,id)";
 
+const REFUSALS = ["out_of_stock", "rate_limited", "stock_changed", "bad_transition", "unknown_variant"] as const;
 function fail(what: string, error: { message: string } | null): never {
+  // Refusals raised by the SQL functions ("out_of_stock:volt|Ember|41") become StoreRefusal
+  const m = error?.message?.match(/^(\w+)(?::(.*))?$/);
+  const code = REFUSALS.find(c => c === m?.[1]);
+  if (code) throw new StoreRefusal(code, m?.[2] ?? "");
   throw new Error(`Supabase ${what} failed: ${error?.message ?? "unknown error"}`);
 }
 
@@ -21,6 +26,7 @@ function toProduct(r: any): Product {
     sizes: (r.product_sizes ?? []).map((s: any) => s.size).sort((a: number, b: number) => a - b),
     description: r.description, available: r.available, isNew: r.is_new, isSample: r.is_sample,
     position: r.position, createdAt: r.created_at,
+    stock: (r.product_stock ?? []).map((x: any) => ({ colour: x.colour, size: x.size, quantity: x.quantity })),
   };
 }
 function toOrder(r: any): Order {
@@ -61,6 +67,10 @@ export function supabaseStore(url: string, key: string): Store {
       if (error) fail("product save", error);
       return (await this.getProduct(p.id))!;
     },
+    async setStock(productId: string, changes: StockChange[]) {
+      const { error } = await db.rpc("set_stock", { pid: productId, changes });
+      if (error) fail("stock save", error);
+    },
     async deleteProduct(id) {
       await removePhotos(productSlots(id));
       const { error } = await db.from("products").delete().eq("id", id);
@@ -95,12 +105,15 @@ export function supabaseStore(url: string, key: string): Store {
       return photo;
     },
     async deletePhoto(slot) { await removePhotos([slot]); },
-    async createOrder(o: NewOrder) {
-      const { data, error } = await db.rpc("create_order", { o });
+    async createOrder(o: NewOrder, opts: OrderOptions) {
+      const { data, error } = await db.rpc("create_order", {
+        o: { ...o, idempotencyKey: opts.idempotencyKey, clientHash: opts.clientHash },
+        max_per_client: opts.maxPerClientPerHour, max_per_phone: opts.maxPerPhonePerHour,
+      });
       if (error) fail("order save", error);
       const { data: full, error: e2 } = await db.from("orders").select(ORDER_COLUMNS).eq("id", (data as any).id).single();
       if (e2) fail("order read", e2);
-      return toOrder(full);
+      return { order: toOrder(full), duplicate: Boolean((data as any).duplicate) };
     },
     async listOrders() {
       const { data, error } = await db.from("orders").select(ORDER_COLUMNS).order("created_at", { ascending: false }).limit(500);
@@ -108,9 +121,28 @@ export function supabaseStore(url: string, key: string): Store {
       return data.map(toOrder);
     },
     async updateOrderStatus(id: string, status: OrderStatus) {
-      const { data, error } = await db.from("orders").update({ status }).eq("id", id).select(ORDER_COLUMNS).maybeSingle();
+      const { error } = await db.rpc("set_order_status", { oid: id, new_status: status });
+      if (error?.message === "order_not_found") return null;
       if (error) fail("order update", error);
+      const { data, error: e2 } = await db.from("orders").select(ORDER_COLUMNS).eq("id", id).maybeSingle();
+      if (e2) fail("order read", e2);
       return data ? toOrder(data) : null;
+    },
+    async countLoginFailures(clientHash: string, sinceMs: number) {
+      const { count, error } = await db.from("login_attempts").select("id", { count: "exact", head: true })
+        .eq("client_hash", clientHash).gt("created_at", new Date(sinceMs).toISOString());
+      if (error) fail("login check", error);
+      return count ?? 0;
+    },
+    async recordLoginFailure(clientHash: string) {
+      const { error } = await db.from("login_attempts").insert({ client_hash: clientHash });
+      if (error) fail("login record", error);
+      // Keep the table small: forget attempts older than a day
+      await db.from("login_attempts").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
+    },
+    async clearLoginFailures(clientHash: string) {
+      const { error } = await db.from("login_attempts").delete().eq("client_hash", clientHash);
+      if (error) fail("login clear", error);
     },
   };
 }

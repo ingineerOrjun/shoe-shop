@@ -1,9 +1,27 @@
 import { InputError, unitPrice } from "./catalog.js";
-import type { NewOrder, Order, OrderItem, Store } from "./types.js";
+import type { NewOrder, Order, OrderItem, Product, Store } from "./types.js";
 import { PAYMENT_METHODS } from "./payments.js";
+
+const npr = (n: number) => "NPR " + n.toLocaleString("en-IN");
 
 export const MAX_QTY = 9;
 const MAX_LINES = 20;
+/** Orders allowed per hour from one connection, and per phone number (cancelled ones excepted). Settings can change them. */
+const limit = (v: string | undefined, d: number) => (v && /^\d{1,5}$/.test(v) && Number(v) > 0 ? Number(v) : d);
+export const orderLimits = () => ({
+  maxPerClientPerHour: limit(process.env.ORDER_LIMIT_PER_CONNECTION, 5),
+  maxPerPhonePerHour: limit(process.env.ORDER_LIMIT_PER_PHONE, 3),
+});
+
+/** The one-time checkout key: a UUID, or none */
+export function idempotencyKey(v: unknown): string | null {
+  return typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : null;
+}
+
+export const soldOutMessage = (p: Pick<Product, "name">, colour: string, size: number, left: number) =>
+  left > 0
+    ? `Only a few pairs of ${p.name}, ${colour}, EU ${size} are left. Lower the quantity in your bag and try again.`
+    : `${p.name}, ${colour}, EU ${size} has just sold out. Remove it from your bag or choose another size.`;
 
 /** 98XXXXXXXX style Nepali mobile number. Accepts spaces, dashes and a +977 / 977 prefix. */
 export function normalisePhone(raw: unknown): string | null {
@@ -43,20 +61,26 @@ export async function buildOrder(body: any, store: Store): Promise<NewOrder> {
     if (!p.colours.includes(l.col)) throw new InputError(`Choose a listed colour for ${p.name}.`);
     const size = Number(l.size);
     if (!p.sizes.includes(size)) throw new InputError(`EU ${l.size} is not listed for ${p.name}.`);
-    const q = Number(l.q);
-    if (!Number.isInteger(q) || q < 1 || q > MAX_QTY) throw new InputError(`Choose 1 to ${MAX_QTY} pairs of ${p.name}.`);
+    const q = l.q; // a whole number, not text: nothing is guessed from loose input
+    if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > MAX_QTY) throw new InputError(`Choose 1 to ${MAX_QTY} pairs of ${p.name}.`);
     const key = `${p.id}|${l.col}|${size}`;
     const prev = merged.get(key);
     const quantity = (prev?.quantity ?? 0) + q;
     if (quantity > MAX_QTY) throw new InputError(`Choose 1 to ${MAX_QTY} pairs of ${p.name}, EU ${size}.`);
+    // Friendly early check; the store takes the stock atomically and has the final say
+    const left = p.stock.find(r => r.colour === l.col && r.size === size)?.quantity ?? 0;
+    if (left < quantity) throw new InputError(soldOutMessage(p, l.col, size, left), "stock");
     merged.set(key, { productId: p.id, productName: p.name, colour: l.col, size, quantity, unitPrice: unitPrice(p) });
   }
   const items = [...merged.values()];
   const total = items.reduce((n, i) => n + i.quantity * i.unitPrice, 0);
+  // The bag showed one total; if prices changed since, ask the customer to look again rather than charge silently
+  if (typeof body.expectedTotal === "number" && body.expectedTotal !== total) {
+    throw new InputError(`Prices have changed since you added these shoes. Your new total is ${npr(total)}. Check your bag and place the order again.`, "price_changed");
+  }
   return { customerName, phone, fulfilment, address: fulfilment === "delivery" ? address : "", paymentMethod, items, total };
 }
 
-const npr = (n: number) => "NPR " + n.toLocaleString("en-IN");
 /** Plain-text summary for the customer and the shop */
 export function orderText(o: Order | NewOrder): string {
   return [

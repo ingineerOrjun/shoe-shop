@@ -20,8 +20,13 @@ export interface Product {
   /** Featured order, lowest first */
   position: number;
   createdAt: string;
+  /** Pairs in stock for every listed colour x size */
+  stock: StockRow[];
 }
-export type ProductInput = Omit<Product, "createdAt"> & { createdAt?: string };
+export interface StockRow { colour: string; size: number; quantity: number }
+/** An owner's stock edit. `expected` is the count the owner saw; the save is refused if it changed. */
+export interface StockChange { colour: string; size: number; quantity: number; expected?: number }
+export type ProductInput = Omit<Product, "createdAt" | "stock"> & { createdAt?: string };
 
 /** What the browser gets: the same shape the prototype used */
 export interface ClientProduct {
@@ -31,6 +36,8 @@ export interface ClientProduct {
   added: number; available: boolean; desc: string; isNew: boolean;
   /** Demonstration product from the seed script */
   sample: boolean;
+  /** "Colour|size" variants with no pairs left. Exact counts are never sent to shoppers. */
+  soldOut: string[];
 }
 
 /** A photo slot ("hero", "p-volt", "p-volt-2"...) with a large image and a small one for cards */
@@ -59,6 +66,24 @@ export interface NewOrder {
   items: OrderItem[];
   total: number;
 }
+export interface OrderOptions {
+  /** One-time key from the checkout; a repeat returns the first order */
+  idempotencyKey: string | null;
+  /** Keyed hash of the customer's IP address (never the raw address) */
+  clientHash: string;
+  maxPerClientPerHour: number;
+  maxPerPhonePerHour: number;
+}
+/** Order statuses can move freely, except that "cancelled" is final (its pairs went back to stock) */
+export const canMoveOrder = (from: OrderStatus, to: OrderStatus) => from !== "cancelled" && ORDER_STATUSES.includes(to);
+
+/** A refusal from the store that the customer or owner can act on */
+export class StoreRefusal extends Error {
+  constructor(public code: "out_of_stock" | "rate_limited" | "stock_changed" | "bad_transition" | "unknown_variant", public detail = "") {
+    super(code + (detail ? ":" + detail : ""));
+  }
+}
+
 export interface Order extends NewOrder {
   id: string;
   number: number;
@@ -77,9 +102,17 @@ export interface Store {
   /** Stores the large and small image and points the slot at them, replacing any old files */
   savePhoto(slot: string, large: ImageFile, small: ImageFile): Promise<Photo>;
   deletePhoto(slot: string): Promise<void>;
-  createOrder(o: NewOrder): Promise<Order>;
+  /** Owner stock edits. Throws StoreRefusal("stock_changed") if a count moved since the owner saw it. */
+  setStock(productId: string, changes: StockChange[]): Promise<void>;
+  /** Takes stock and saves the order in one step. Throws StoreRefusal for out_of_stock / rate_limited. */
+  createOrder(o: NewOrder, opts: OrderOptions): Promise<{ order: Order; duplicate: boolean }>;
   listOrders(): Promise<Order[]>;
+  /** Throws StoreRefusal("bad_transition") when leaving "cancelled". Cancelling returns the pairs to stock. */
   updateOrderStatus(id: string, status: OrderStatus): Promise<Order | null>;
+  /** Failed owner sign-ins for this client since the given time (shared by every server instance) */
+  countLoginFailures(clientHash: string, sinceMs: number): Promise<number>;
+  recordLoginFailure(clientHash: string): Promise<void>;
+  clearLoginFailures(clientHash: string): Promise<void>;
 }
 
 export interface ImageFile { bytes: Uint8Array; type: "image/webp" | "image/jpeg" | "image/png" }
