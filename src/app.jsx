@@ -2,6 +2,7 @@ import { PRODUCTS, PHOTOS, byId, rs, MAPS, PRESETS } from "./data.js";
 import { Icon, Logo, Art, Dialog, Bag, Photos } from "./ui.jsx";
 import { Shop, Product, Buy, Finder } from "./shop.jsx";
 import Home from "./home.jsx";
+import { NotFound } from "./pages.jsx";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Routes, Route, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -45,7 +46,6 @@ function HeaderSearch({host,navigate}){
   </div>;
 }
 
-function NotFound(){return <section className="wrap shop"><p className="crumbs"><a href="/">Home</a> / Not found</p><div className="emptybox"><h3>Page not found</h3><p>This page does not exist or has moved.</p><a className="btn dark" href="/shop">Show all footwear</a></div></section>}
 function ShopRoute({ctx}){const {preset}=useParams();return PRESETS[preset]&&preset!=="all"?<Shop key={preset} preset={preset} ctx={ctx}/>:<NotFound/>}
 function ProductRoute({ctx}){const {id}=useParams();const p=byId(id);return p?<Product p={p} ctx={ctx}/>:<NotFound/>}
 function App(){

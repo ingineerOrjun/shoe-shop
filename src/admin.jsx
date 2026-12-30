@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./admin.css";
 import { request } from "./api.js";
 import { Logo, Art } from "./ui.jsx";
+import { Studio } from "./ds.jsx";
 import { StateButton, useActionState, HoldButton } from "./interact.jsx";
 // 02 Skeleton handoff: shown only while the list is really loading; an error replaces it
 const Rows=({n=3,label})=><div className="adm-skel" role="status" aria-label={label}>{Array.from({length:n},(_,i)=><div key={i} className="ds-skeleton adm-skel-row"/>)}</div>;
@@ -37,11 +38,11 @@ function Login({onDone,configured}){
   async function submit(e){e.preventDefault();setBusy(true);setErr("");
     const r=await request("/api/admin/login",{method:"POST",body:{password:e.target.password.value}});setBusy(false);
     if(r.ok)onDone();else{setErr(r.data.error);e.target.password.select()}}
-  return <div className="adm-login"><Logo/><h1>Shop owner sign in</h1>
+  return <div className="adm-login"><div className="adm-login-art" aria-hidden="true"><Studio type="runner" col="Ember" kind="pair" word="REELO"/></div><div className="adm-login-form"><Logo/><h1>Shop owner sign in</h1>
     {!configured&&<p className="adm-note">Sign-in is switched off until ADMIN_PASSWORD is set on the server. See the README.</p>}
     <form onSubmit={submit}><label>Password<input name="password" type="password" required autoComplete="current-password" autoFocus/></label>
       <p role="alert" className="adm-err">{err}</p><button className="btn orange wide" disabled={busy}>{busy?"Signing in":"Sign in"}</button></form>
-    <a href="/">Back to the shop</a></div>;
+    <a href="/">Back to the shop</a></div></div>;
 }
 
 function Orders(){

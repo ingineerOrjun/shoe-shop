@@ -15,6 +15,7 @@ import "./ds.css";
 import "./home.css";
 import "./interact.css";
 import "./premium.css";
+import "./pages.css";
 import App from "./app.jsx";
 import { setCatalog } from "./data.js";
 import { loadCatalog } from "./api.js";

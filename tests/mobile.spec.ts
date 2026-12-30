@@ -101,6 +101,8 @@ test("phone: search fits the header, sort is a bottom sheet, pointer effects sta
   await page.getByRole("button", { name: /^Sort/ }).tap();
   const sheet = page.getByRole("listbox", { name: "Sort" });
   await expect(sheet).toHaveClass(/sheet/);
+  // Measure once the sheet has finished sliding up
+  await sheet.evaluate(e => Promise.all((e.closest(".stage") ?? e).getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))));
   const sb = (await sheet.boundingBox())!;
   expect(Math.round(sb.y + sb.height)).toBe(page.viewportSize()!.height);
   await sheet.getByRole("option", { name: "Newest" }).tap();

@@ -72,3 +72,28 @@ No sideways scrolling and no console errors at 1440, 1280, 1024, 390 and 375 wid
 ## Screenshots
 
 In `docs/screenshots/premium-experience/`: homepage at five sizes, search at five sizes, sort menu, collection tabs, card hover, saved heart, product page, add to bag, checkout, switches, phone menu.
+
+---
+
+# Update: premium inner pages
+
+Branch `feature/reelo-premium-pages`, from `main` at `e070922`. **Not merged, pushed or deployed.** The first upgrade gave the inner pages new controls but left their old layouts. This one redesigns the layouts.
+
+| Page | Change |
+|---|---|
+| Shop and collections | Midnight title stage, collection strip, a removable chip for each active filter, finder band |
+| Product | Larger stage, bigger title and size buttons, pickup, delivery and exchange under the button, dark "The details" section |
+| Finder | Full midnight stage; results on ivory |
+| Saved | Four across, no filters; an empty list suggests pairs |
+| Bag and checkout | Midnight header with three steps; checkout lists what is being ordered |
+| Not found, owner sign-in | Same stage |
+| Shop and finder with no products | "New stock is on its way" and store details, instead of blaming filters |
+
+- **Files:** new `src/pages.jsx`, `src/pages.css`, `tests/pages.spec.ts`; changed `src/shop.jsx`, `ui.jsx`, `app.jsx`, `admin.jsx`, `admin.css`, `main.tsx`.
+- **Unchanged:** checkout fields, order requests, server, database, Netlify settings, dependencies.
+- **Photos:** Men, Women, Sports, Casual and Kids stages use the owner's uploaded category photo when there is one. This has not been checked with a real photo.
+- **Tests:** all 67 passed, across several runs. In the full pass 64 passed and 3 failed: one Windows file lock in the local test database, and two tests that measured during an animation. Those two now wait for it to finish. All three affected files were rerun and passed.
+- **Layout:** no sideways scrolling, console errors or undersized controls (under 24px) at 1440, 1280, 1024, 390 and 375 wide. Bag, checkout, quick view and saved pages were checked at 1440, 1024 and 390.
+- **Size (gzip):** JavaScript 75.8 kB (was 74.0), CSS 16.2 kB (was 13.5).
+
+Screenshots: `docs/screenshots/premium-pages/`.

@@ -259,6 +259,8 @@ test.describe("02 photo handoff", () => {
     await page.goto("/product/breeze", { waitUntil: "domcontentloaded" });
     const media = page.locator(".stage .media");
     await expect(media).toHaveClass(/is-loading/);
+    // Measure at rest, not while the view is still easing in
+    await media.evaluate(e => Promise.all((e.closest(".stage") ?? e).getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))));
     const before = await media.boundingBox();
     release();
     await expect(media).toHaveClass(/is-loaded/);
