@@ -17,7 +17,8 @@ test.describe("filter and sort", () => {
     await page.getByRole("button", { name: "Clear all" }).click();
     await expect(count).toHaveText("12 pairs");
 
-    await page.getByLabel("Sort").selectOption("low");
+    await page.getByRole("button", { name: /^Sort/ }).click();
+    await page.getByRole("option", { name: "Price, low to high" }).click();
     const prices = await page.locator(".grid .card .info .price").evaluateAll(els =>
       els.map(e => Number(e.firstChild!.textContent!.replace(/[^\d]/g, ""))));
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
@@ -157,10 +158,10 @@ test("pages carry their own title, share tags and status", async ({ request }) =
 
 test("search opens ready to type", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.keyboard.type("runner");
   await expect(page.getByRole("searchbox", { name: "Search shoes" })).toHaveValue("runner");
-  await expect(page.getByRole("dialog", { name: "Search" }).getByText("1 result")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Search results" }).getByText("1 result")).toBeVisible();
 });
 
 test.describe("homepage v2", () => {
@@ -181,7 +182,7 @@ test.describe("homepage v2", () => {
     const latest = page.locator("#latest");
     await expect(latest.getByText(/Sample products shown for design preview/)).toBeVisible();
     await expect(latest.locator(".card")).toHaveCount(4);
-    await latest.getByRole("button", { name: "Sport & performance" }).click();
+    await latest.getByRole("tab", { name: "Sport & performance" }).click();
     await expect(latest.getByRole("link", { name: /View all sport/i })).toHaveAttribute("href", "/shop/sports");
     await latest.locator(".card h3 a").first().click();
     await expect(page).toHaveURL(/\/product\//);

@@ -13,7 +13,7 @@ export const Editorial=()=> <section id="story" className="hm-edit" aria-labelle
     <h2 id="story-title">Made for the way you move.</h2>
     <p>Every step tells a story. At Reelo Juta Ghar, we believe footwear should bring together comfort, confidence and personal style. Discover footwear for your everyday journeys, special moments and everything in between.</p>
     <ul className="hm-points">{POINTS.map(t=><li key={t}>{t}</li>)}</ul>
-    <div className="btns"><Button href="/shop" variant="light" arrow>Explore collection</Button></div>
+    <div className="btns"><Button magnetic href="/shop" variant="light" arrow>Explore collection</Button></div>
   </div>
 </div></section>;
 

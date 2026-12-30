@@ -13,6 +13,8 @@ import "./tokens.css";
 import "./style.css";
 import "./ds.css";
 import "./home.css";
+import "./interact.css";
+import "./premium.css";
 import App from "./app.jsx";
 import { setCatalog } from "./data.js";
 import { loadCatalog } from "./api.js";
@@ -21,6 +23,16 @@ import { loadCatalog } from "./api.js";
 const Admin = lazy(() => import("./admin.jsx"));
 
 const root = createRoot(document.getElementById("root")!);
+// 02 Skeleton handoff: only when the catalogue is not already embedded in the page and has to be fetched
+if (!document.getElementById("catalog-data")) {
+  root.render(
+    <div className="boot" role="status" aria-label="Loading the shop">
+      <div className="boot-bar"><span className="ds-skeleton boot-logo" /><span className="ds-skeleton boot-nav" /></div>
+      <div className="boot-hero"><span className="ds-skeleton boot-h1" /><span className="ds-skeleton boot-media" /></div>
+      <div className="wrap boot-grid">{[0, 1, 2, 3].map(i => <span key={i} className="ds-skeleton boot-card" />)}</div>
+    </div>,
+  );
+}
 loadCatalog()
   .then(catalog => {
     setCatalog(catalog);

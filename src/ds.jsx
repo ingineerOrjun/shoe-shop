@@ -1,12 +1,16 @@
 // REELO Design System V1: small shared building blocks. Styles in ds.css, tokens in tokens.css.
 import { Icon, Art } from "./ui.jsx";
+import { useMagnetic } from "./interact.jsx";
 
 /** Button or link with one of four levels: primary (orange), secondary (midnight), outline, text */
-export function Button({href,variant="primary",arrow,children,className="",...rest}){
+export function Button({href,variant="primary",arrow,magnetic,children,className="",...rest}){
   const cls=`btn ds-btn ds-${variant} ${className}`.trim();
   const inner=<>{children}{arrow&&<Icon n="arrow"/>}</>;
-  return href?<a className={cls} href={href} {...rest}>{inner}</a>:<button className={cls} {...rest}>{inner}</button>;
+  const el=href?<a className={cls} href={href} {...rest}>{inner}</a>:<button className={cls} {...rest}>{inner}</button>;
+  return magnetic?<Magnet>{el}</Magnet>:el;
 }
+/** 06 Magnetic: for the few campaign calls to action only. The wrapper gives a slightly larger pull zone. */
+function Magnet({children}){const ref=useMagnetic();return <span className="magnet" ref={ref}>{children}</span>}
 
 /** Small uppercase label with the orange "step" line in front */
 export const Eyebrow=({children,className=""})=><p className={("eyebrow "+className).trim()}>{children}</p>;

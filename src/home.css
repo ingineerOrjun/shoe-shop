@@ -64,10 +64,7 @@
 .hm-cat:has(img)::after{content:"";position:absolute;inset:auto 0 0;height:55%;z-index:1;background:linear-gradient(rgba(11,16,28,0),rgba(11,16,28,.72))}
 
 /* ---------- 3. Featured collections ---------- */
-.hm-tabs{display:flex;gap:var(--s5);order:3;width:100%;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
-.hm-tabs button{flex:none;min-height:var(--tap);padding:0;font:600 1rem var(--font-display);color:var(--text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--t-fast),border-color var(--t-fast)}
-.hm-tabs button:hover{color:var(--text-primary)}
-.hm-tabs button[aria-pressed=true]{color:var(--text-primary);border-color:var(--orange)}
+.hm-tabs{order:3;width:100%;display:flex}
 .hm-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap-y) var(--grid-gap);animation:hm-in var(--t-base) var(--ease-out)}
 @keyframes hm-in{from{transform:translateY(8px)}}
 
@@ -135,7 +132,6 @@
   .hm-cat-go{width:36px;height:36px}
   .hm-products{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:64%;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(var(--gutter-r) * -1);padding-right:var(--gutter-r);padding-bottom:var(--s2);scrollbar-width:none}
   .hm-products>*{scroll-snap-align:start}
-  .hm-tabs{gap:var(--s4)}
   .hm-edit-media{aspect-ratio:4/3.2}
   .hm-facts>div{grid-template-columns:minmax(0,1fr);gap:2px}
   .hm-policies{grid-template-columns:minmax(0,1fr);gap:var(--s5);margin-top:var(--s7)}
@@ -150,7 +146,5 @@
 .hm-hero-media .studio{padding-bottom:44px}
 @media (max-width:700px){
   .hm-hero-media .studio-shoe{height:74%}
-  .hm-tabs{flex-wrap:wrap;gap:0 var(--s4);border-bottom:0}
-  .hm-tabs button{border-bottom-width:2px}
   .studio-label{font-size:.66rem;right:8px;bottom:8px}
 }

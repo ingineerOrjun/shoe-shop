@@ -50,6 +50,10 @@
   --shadow-float:0 18px 48px rgba(11,16,28,.22); --shadow-bar:0 -6px 24px rgba(11,16,28,.10);
   --z-sticky:10; --z-header:20; --z-overlay:30; --z-toast:40; --z-skip:50;
   --ease-out:cubic-bezier(.2,.8,.2,1); --t-fast:.15s; --t-base:.25s; --t-slow:.45s;
+  /* Motion system (premium experience): one duration per kind of interaction */
+  --t-icon:.16s; --t-press:.18s; --t-toggle:.2s; --t-menu:.22s; --t-tab:.32s; --t-search:.3s; --t-tilt:.38s; --t-enter:.4s;
+  --ease-spring:cubic-bezier(.34,1.2,.64,1); /* a 2-3% settle, never a bounce */
+  --ease-in-out:cubic-bezier(.65,0,.35,1); --ease-exit:cubic-bezier(.4,0,1,1);
   --header-h:68px; --announce-h:32px; --tap:44px;
 
   /* Legacy names used across the existing stylesheet (kept as aliases) */

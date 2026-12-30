@@ -3,6 +3,7 @@ import { useState } from "react";
 import { PRODUCTS, pick, rs, isSport, isEveryday } from "./data.js";
 import { Icon, Media } from "./ui.jsx";
 import { Card } from "./shop.jsx";
+import { Tabs } from "./interact.jsx";
 import { Button, Eyebrow, SectionHead, SampleNote, EmptyState, Studio } from "./ds.jsx";
 import { Editorial, StoreVisit } from "./brand.jsx";
 
@@ -17,7 +18,7 @@ function Hero(){
       </Media>
       <div className="hm-hero-foot">
         <p className="hm-lede">Footwear for every move, every mood and every day.</p>
-        <div className="btns hm-ctas"><Button href="/shop" arrow>Explore collection</Button><Button href="/finder" variant="outline">Find your style</Button></div>
+        <div className="btns hm-ctas"><Button href="/shop" arrow magnetic>Explore collection</Button><Button href="/finder" variant="outline">Find your style</Button></div>
         {p&&<a className="hm-pick" href={"/product/"+p.id}><span className="hm-pick-k">In the spotlight</span><b>{p.name}</b><span className="price">{rs(p.price)}</span><Icon n="arrow"/></a>}
       </div>
     </div>
@@ -46,10 +47,10 @@ function Collections({ctx}){
   const sample=PRODUCTS.some(p=>p.sample);
   return <section id="latest" className="wrap hm-sec" aria-labelledby="col-title">
     <SectionHead id="col-title" eyebrow="Featured collections" title="The latest moves." link={href} linkLabel={"View all "+label.toLowerCase()}>
-      <div className="hm-tabs" role="group" aria-label="Choose a collection">{COLLECTIONS.map(([l],i)=><button key={l} aria-pressed={i===tab} onClick={()=>setTab(i)}>{l}</button>)}</div>
+      <div className="hm-tabs"><Tabs label="Choose a collection" idBase="col" items={COLLECTIONS.map(c=>c[0])} value={tab} onChange={setTab}/></div>
     </SectionHead>
     {sample&&<SampleNote>Sample products shown for design preview. Names and prices are illustrative, not REELO stock.</SampleNote>}
-    {items.length?<div className="hm-products" aria-label={label}>{items.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>
+    {items.length?<div className="hm-products" key={tab} id="col-panel" role="tabpanel" aria-labelledby={"col-tab-"+tab}>{items.map(p=><Card key={p.id} p={p} ctx={ctx}/>)}</div>
       :<EmptyState title="New stock is on its way" text="Visit us in Koteshwor, Kathmandu to see what is in store." action="Visit the store" href="/#visit"/>}
   </section>;
 }
